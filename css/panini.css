@@ -1124,6 +1124,16 @@ html {
   outline: none;
 }
 
+/* A player's Galería sections (Postales, Álbumes, Hojas): a year's Sets subtabs, 14px under
+   the subtabs, with the count line right under them as there */
+.grid-filter.player-gallery-tabs {
+  margin-top: 14px;
+}
+
+.player-gallery-tabs:not([hidden]) + .tab-count {
+  margin-top: 0;
+}
+
 /* In a caption the colour dot sits inline after the text (a ledger row and the viewer's
    name lay it out as a flex item instead) */
 .gallery-label .color-dot {

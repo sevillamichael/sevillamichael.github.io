@@ -17,7 +17,7 @@
     <meta name="description" content="Colección Panini de álbumes y sobres del Mundial de Fútbol 1970–2026." />
     <link rel="icon" type="image/x-icon" href="assets/icons/favicon.ico" />
     <link rel="stylesheet" href="css/styles.css?v=3" />
-    <link rel="stylesheet" href="css/panini.css?v=46" />
+    <link rel="stylesheet" href="css/panini.css?v=47" />
     <meta name="theme-color" content="#121416" />
     <meta name="color-scheme" content="dark" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -32,7 +32,7 @@
       <!-- A year page's way back beside its title… -->
       <div class="inv-title-row" id="title-bar">
         <button class="gallery-back-btn" id="gallery-back" type="button" aria-label="Atrás" title="Atrás" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg></button>
-        <h1 class="inv-title" tabindex="-1"><span id="inv-title-text">Colección Panini</span><span class="inv-version">v1.45.0</span></h1>
+        <h1 class="inv-title" tabindex="-1"><span id="inv-title-text">Colección Panini</span><span class="inv-version">v1.46.0</span></h1>
         <!-- …the same title, small, once the bar has stuck to the top (the h1 is the one read out) -->
         <span class="title-bar-text" id="title-bar-text" aria-hidden="true">Colección Panini</span>
         <!-- …and at its end the arrows to the year before and after, as iOS Mail and macOS
@@ -53,6 +53,9 @@
 
       <!-- ── Sub tabs: filter a set tab's rows by state ──────────────────── -->
       <nav class="view-tabs sub-tabs" id="sub-tabs" aria-label="Estado" hidden></nav>
+
+      <!-- ── A player's Galería sections (Postales, Álbumes, Hojas), once two have photos ── -->
+      <nav class="grid-filter player-gallery-tabs" id="player-gallery-tabs" aria-label="Galería" hidden></nav>
 
       <!-- ── Player tab count, under the subtabs like the 1970-82 grid's ──── -->
       <p class="gallery-section-label tab-count" id="tab-count" role="status" hidden></p>
@@ -153,6 +156,10 @@
       //   caption: "<name>" is what that photo's caption calls a set whose label is
       //   shortened to fit its row ("Tourn. Tracker" -> "Tournament Tracker").
       //   afterPostales: true places the set's tab after Postales (player sets).
+      //   albumes / hojas: [{ label, photo }] on a player set are the album pages and sheets it
+      //   appears in, photographed but not tracked (its Galería's Álbumes and Hojas, see PLAYER_GALLERY);
+      //   label is optional (the caption is then just the year). Both are shot like a set (their
+      //   stickers 1000 px tall), with a fronts preview and SET_PREVIEWS size.
       //   sheets: N marks an entry that comes as N printed sheets rather than loose stickers
       //   (a promo or update with its stickers on one sheet; not the pocket sheets of pages).
       //   total stays its stickers, but its row reads its sheets (1, 2), and every count in
@@ -364,7 +371,7 @@
                 { label: "Made in Italy",  complete: true, photo: "Messi_2006_185_MadeInItaly.jpg" },
               ] },
             ] },
-            { id: "cristiano", label: "Ronaldo",            afterPostales: true, items: [
+            { id: "cristiano", label: "Ronaldo",            afterPostales: true, hojas: [{ label: "UK", photo: "Ronaldo_2006_Hoja.jpg" }], items: [
               { label: "298", items: [
                 { label: "Made in Brazil", complete: true, photo: "Ronaldo_2006_298_MadeInBrazil.jpg" },
                 { label: "Made in Italy",  complete: true, photo: "Ronaldo_2006_298_MadeInItaly.jpg" },
@@ -556,7 +563,7 @@
                 "X Rio Ferdinand",
               ] },
             ] },
-            { id: "messi",     label: "Messi",             afterPostales: true, items: [
+            { id: "messi",     label: "Messi",             afterPostales: true, albumes: [{ photo: "Messi_2010_Album.jpg" }], hojas: [{ photo: "Messi_2010_Hoja.jpg" }], items: [
               { label: "122", items: [
                 { label: "Made in Brazil",      dot: "azul",   complete: true, photo: "Messi_2010_122_MadeInBrazil.jpg" },
                 { label: "Made in Italy",       dot: "azul",   complete: true, photo: "Messi_2010_122_MadeInItaly_Azul.jpg" },
@@ -570,7 +577,7 @@
               ] },
               { label: "Tourn. Tracker C", caption: "Tournament Tracker C", complete: false, photo: "Messi_2010_TrackerC_MadeInItaly.jpg" },
             ] },
-            { id: "cristiano", label: "Ronaldo",            afterPostales: true, items: [
+            { id: "cristiano", label: "Ronaldo",            afterPostales: true, albumes: [{ photo: "Ronaldo_2010_Album.jpg" }], items: [
               { label: "559", items: [
                 { label: "Made in Brazil",      dot: "azul",   complete: true, photo: "Ronaldo_2010_559_MadeInBrazil.jpg" },
                 { label: "Made in Italy",       dot: "azul",   complete: true, photo: "Ronaldo_2010_559_MadeInItaly_Azul.jpg" },
@@ -680,9 +687,11 @@
               ] },
             ] },
             { id: "otros",         label: "Otros", items: [
-              { label: "Colombia", total: 1,  complete: true },
+              { label: "Colombia", total: 1,  complete: true, photo: "Otros_2014_Colombia.jpg", sub: [
+                "Éder Balanta",
+              ] },
             ] },
-            { id: "messi",     label: "Messi",             afterPostales: true, items: [
+            { id: "messi",     label: "Messi",             afterPostales: true, albumes: [{ photo: "Messi_2014_Album.jpg" }], items: [
               { label: "430", items: [
                 { label: "Made in Brazil", complete: true, photo: "Messi_2014_430_MadeInBrazil.jpg" },
                 { label: "Made in Italy",  complete: true, photo: "Messi_2014_430_MadeInItaly.jpg" },
@@ -692,7 +701,7 @@
               { label: "V9", complete: true, photo: "Messi_2014_V9_MadeInBrazil.jpg" },
               { label: "P1", complete: true, photo: "Messi_2014_P1_MadeInItaly.jpg" },
             ] },
-            { id: "cristiano", label: "Ronaldo",            afterPostales: true, items: [
+            { id: "cristiano", label: "Ronaldo",            afterPostales: true, hojas: [{ photo: "Ronaldo_2014_Hoja.jpg" }], items: [
               { label: "523", items: [
                 { label: "Made in Brazil", complete: true, photo: "Ronaldo_2014_523_MadeInBrazil.jpg" },
                 { label: "Made in Italy",  complete: true, photo: "Ronaldo_2014_523_MadeInItaly.jpg" },
@@ -741,10 +750,10 @@
                 ] },
               ] },
               { label: "Firminho", countNested: true, items: [
-                { label: "357 Brazil", dot: "rosada", complete: false },
-                { label: "357 Italy",  dot: "negra",  complete: true },
-                { label: "369 Brazil", dot: "rosada", complete: false },
-                { label: "369 Italy",  dot: "negra",  complete: false },
+                { label: "357 Brazil", dot: "rosada", complete: false, coming: true },
+                { label: "357 Italy",  dot: "rosada", complete: true, photo: "Variantes_2018_Firminho_357_Italy.jpg" },
+                { label: "369 Brazil", dot: "negra",  complete: false },
+                { label: "369 Italy",  dot: "negra",  complete: false, coming: true },
               ] },
               { label: "CC México", countNested: true, items: [
                 { label: "Botella",  total: 9, complete: true, photo: "CocaCola_2018_Mexico_Botella.jpg", sub: [
@@ -1360,7 +1369,7 @@
             ] },
             { id: "otros",         label: "Otros", items: [
               { label: "Tarjetas", countNested: true, items: [
-                { label: "Coca Cola",   total: 12, complete: true, sub: [
+                { label: "Coca Cola",   total: 12, complete: true, photo: "Otros_2026_Tarjetas_CocaCola.jpg", sub: [
                   "No.1 Lamine Yamal",
                   "No.2 Joshua Kimmich",
                   "No.3 Harry Kane",
@@ -1407,7 +1416,7 @@
                 { label: "Plata",  dot: "plateada", total: 20, noIcon: true },
                 { label: "Oro",    dot: "oro", total: 20, noIcon: true },
               ] },
-              { label: "CC USA Error", total: 1, complete: true, sub: [
+              { label: "CC USA Error", total: 1, complete: true, photo: "CocaCola_2026_USA_Error.jpg", sub: [
                 "CC12 Thibaut Courtois",
               ] },
               { label: "Plata", dot: "plateada", countNested: true, items: [
@@ -1416,7 +1425,7 @@
                 { label: "Bélgica",  total: 18, complete: false },
                 { label: "Francia",  total: 18, complete: false },
               ] },
-              { label: "McDonald's", total: 28, collected: 28, sub: [
+              { label: "McDonald's", total: 29, collected: 29, photo: "McDonalds_2026.jpg", pages: 2, sub: [
                 "MEX13 Mexico",
                 "KOR13 S. Korea",
                 "PAN13 Panama",
@@ -1445,9 +1454,10 @@
                 "ENG13 England",
                 "CRO13 Croatia",
                 "GHA13 Ghana",
+                "Promo",
               ] },
             ] },
-            { id: "messi",     label: "Messi",             afterPostales: true, items: [
+            { id: "messi",     label: "Messi",             afterPostales: true, hojas: [{ photo: "Messi_2026_Hoja.jpg" }], items: [
               { label: "ARG 17", items: [
                 { label: "Made in Brazil",     complete: true, photo: "Messi_2026_ARG17_MadeInBrazil.jpg" },
                 { label: "Made in Italy",      complete: true, photo: "Messi_2026_ARG17_MadeInItaly.jpg" },
@@ -2418,7 +2428,7 @@
         // A player's Galería counts its photos, those still to scan included (as a year's Sets
         // tab counts its "Falta escanear" sets)
         if (subState === PHOTOS) {
-          const n = playerPhotos(filterKey, true).length;
+          const n = playerGalleryPhotos(filterKey, shownPlayerGallery(filterKey)).length;
           el.hidden = !n;
           el.textContent = `Total: ${n}`;
           return;
@@ -2485,6 +2495,51 @@
             </figure>`;
         }).join("");
         return figs ? `<div class="${gridClass(photos.length)} player-wall">${figs}</div>` : "";
+      }
+
+      // A player's Galería: Postales (its stickers, above), then the albums and sheets it
+      // appears in. Those are photographed but not tracked, as no official list says what is
+      // missing: albumes: [{ label, photo }] (a page with its sheet stuck in) and hojas: [...] on a
+      // year's player set, the photos in assets/players/<id>/albumes/ and hojas/ (their previews
+      // in fronts/, sized in SET_PREVIEWS). The sections bar shows once two of them have photos.
+      const PLAYER_GALLERY = [{ key: "postales", label: POSTALES, word: "Postal" },
+                              { key: "albumes",  label: "Álbumes", word: "Álbum" },
+                              { key: "hojas",    label: HOJAS,     word: "Hoja" }];
+      let playerGallery = "postales"; // the section picked; carried to the next player that has it
+      function playerExtras(key, kind) {
+        return ALBUMS.flatMap(album => {
+          const s = setForFilter(album, key);
+          return s && s.afterPostales ? (s[kind] || []).map(e => ({ year: album.year, player: s.label,
+            name: [yearName(album.year), e.label].filter(Boolean).join(" · "), src: `assets/players/${s.id}/${kind}/${e.photo}`,
+            thumb: `assets/players/${s.id}/${kind}/fronts/${e.photo}`, size: (SET_PREVIEWS[e.photo] || [])[0] })) : [];
+        });
+      }
+      const playerGalleryPhotos = (key, kind) => kind === "postales" ? playerPhotos(key, true) : playerExtras(key, kind);
+      const playerGallerySections = key => PLAYER_GALLERY.filter(t => playerGalleryPhotos(key, t.key).length);
+      // The section shown: the one picked while this player has it, else its first
+      const shownPlayerGallery = key => {
+        const sections = playerGallerySections(key);
+        return (sections.find(t => t.key === playerGallery) || sections[0] || PLAYER_GALLERY[0]).key;
+      };
+      function renderPlayerGalleryTabs(key, subState) {
+        const nav = document.getElementById("player-gallery-tabs");
+        const sections = key && subState === PHOTOS ? playerGallerySections(key) : [];
+        nav.hidden = sections.length < 2;
+        const shown = nav.hidden ? null : shownPlayerGallery(key);
+        nav.innerHTML = nav.hidden ? "" : sections.map(t => {
+          const active = t.key === shown;
+          return `<button class="view-tab player-gallery-btn${active ? " is-active" : ""}" data-gallery="${t.key}" type="button" aria-pressed="${active}">${t.label}</button>`;
+        }).join("");
+      }
+      // Hojas (and the album pages they're stuck in, Álbumes) come in different shapes but with
+      // stickers of the usual size, so they lie as a year's sets do: by their fronts, at one
+      // sticker size (a click opens the whole image: a sheet's fronts and backs, or the page).
+      function playerGalleryHtml(key) {
+        const kind = shownPlayerGallery(key);
+        if (kind === "postales") return photoWallHtml(key);
+        const word = PLAYER_GALLERY.find(t => t.key === kind).word;
+        return `<div class="gallery-images item-rows set-rows">${flatRowsHtml(playerExtras(key, kind), 4, setWidths,
+          (ph, phone, web, vars) => setFigure(ph, `${ph.player} ${word}`, "", vars), setCap)}</div>`;
       }
 
       // The Galería: every album, sobre or set photo scanned, oldest first, each named with
@@ -2576,6 +2631,7 @@
 
       function renderGrid(filterKey) {
         const subState = hasSubTabs(filterKey) ? currentSubFilter : null;
+        renderPlayerGalleryTabs(filterKey, subState);
         renderTabCount(filterKey, subState);
         // Fotos swaps the year cards for the player's photo wall, and the Galería has no year
         // cards: its subtab's photos instead
@@ -2583,9 +2639,9 @@
         const photos  = gallery || subState === PHOTOS;
         const wall    = document.getElementById("photo-wall");
         wall.hidden    = !photos;
-        wall.innerHTML = gallery ? galleryWallHtml(subState) : photos ? photoWallHtml(filterKey) : "";
+        wall.innerHTML = gallery ? galleryWallHtml(subState) : photos ? playerGalleryHtml(filterKey) : "";
         document.getElementById("albums-grid").hidden = photos;
-        if (gallery) showSectionImages(wall);
+        if (photos) showSectionImages(wall);
         if (photos) fitNames(wall);
         if (photos) return;
         // On a player's Todo, Tengo, Falta and De camino each year's logo links to that year in Fotos
@@ -2937,6 +2993,8 @@
         "CocaCola_2014_Mexico.jpg": [[0.891, 0.597]],
         "Variantes_2014_Brasil.jpg": [[0.923, 0.901]],
         "Variantes_2014_Ecuador.jpg": [[0.924, 0.901]],
+        "Otros_2014_Colombia.jpg": [[0.222, 0.292]],
+        "Variantes_2018_Firminho_357_Italy.jpg": [[0.220, 0.292]],
         "CocaCola_2018_Suiza_Botella.jpg": [[0.974, 0.901]],
         "CocaCola_2018_Suiza_Numerada.jpg": [[0.880, 0.901]],
         "CocaCola_2018_Mexico_Botella.jpg": [[0.714, 0.901]],
@@ -2950,11 +3008,23 @@
         "CocaCola_2022_Europa_Numerada.jpg": [[0.804, 1.205]],
         "McDonalds_2022_OrienteMedio.jpg": [[0.929, 0.597]],
         "Otros_2026_Tarjetas_China.jpg": [[0.429, 0.864]],
+        "Otros_2026_Tarjetas_CocaCola.jpg": [[0.864, 0.901]],
         "Otros_2026_Tarjetas_HostCities.jpg": [[0.874, 1.205]],
         "CocaCola_2026_Latam_Botella_Mexico.jpg": [[0.911, 1.205]],
         "CocaCola_2026_Latam_Numerada.jpg": [[0.909, 1.205]],
         "CocaCola_2026_USA_Botella.jpg": [[0.860, 0.901]],
         "CocaCola_2026_USA_Numerada.jpg": [[0.916, 0.901]],
+        "CocaCola_2026_USA_Error.jpg": [[0.207, 0.292]],
+        "McDonalds_2026.jpg": [[1.205, 0.920], [1.205, 0.920]],
+        // A player's sheets (hojas on a player set: assets/players/<id>/hojas/fronts/)
+        "Ronaldo_2006_Hoja.jpg": [[0.937, 0.680]],
+        "Messi_2010_Hoja.jpg": [[0.665, 0.585]],
+        "Ronaldo_2014_Hoja.jpg": [[0.443, 0.877]],
+        "Messi_2026_Hoja.jpg": [[0.883, 0.585]],
+        // ...and the album pages they're stuck in (albumes on a player set: assets/players/<id>/albumes/fronts/)
+        "Messi_2010_Album.jpg": [[1.014, 1.183]],
+        "Ronaldo_2010_Album.jpg": [[1.014, 1.183]],
+        "Messi_2014_Album.jpg": [[0.986, 1.169]],
         "CocaCola_2026_Europa_Botella.jpg": [[0.800, 0.901]],
         "CocaCola_2026_Europa_Numerada.jpg": [[0.868, 0.901]],
         "CocaCola_2026_Europa_Mini.jpg": [[0.918, 0.901]],
@@ -3397,6 +3467,7 @@
 
       function showPhotosYear(year) {
         currentSubFilter = PHOTOS;
+        playerGallery = "postales";
         renderSubTabs();
         renderGrid(currentFilter);
         const heading = document.getElementById(`fotos-${year}`);
@@ -3551,7 +3622,7 @@
           st === "sobres" ? ALBUMS.some(a => (IMAGE_LISTS[a.year] || { sobrePaths: [] }).sobrePaths.length)
           : !!gallerySection(st) && gallerySetPhotos(st).length > 0));
         const avail = tabStates(key);
-        if (playerPhotos(key).length) avail.add(PHOTOS);
+        if (playerPhotos(key).length || playerExtras(key, "albumes").length || playerExtras(key, "hojas").length) avail.add(PHOTOS);
         return avail;
       }
 
@@ -3601,6 +3672,17 @@
         renderGrid(currentFilter);
         updateStats();
         setAddress(viewRoute());
+        refocus();
+      });
+
+      // A Galería section swaps the address in place, as a year's Sets subtab does
+      document.getElementById("player-gallery-tabs").addEventListener("click", e => {
+        const btn = e.target.closest(".player-gallery-btn");
+        if (!btn) return;
+        const refocus = keepFocusIn(e.currentTarget, "data-gallery");
+        playerGallery = btn.dataset.gallery;
+        renderGrid(currentFilter);
+        setAddress(viewRoute(), "replace");
         refocus();
       });
 
@@ -3894,7 +3976,7 @@
       }
 
       // ── Addresses ──────────────────────────────────────────────────────────
-      // Every view has an address: /messi, /messi/fotos, /messi/fotos/2010, /tracker/falta, /galeria/sobres,
+      // Every view has an address: /messi, /messi/fotos, /messi/fotos/2010, /messi/galeria/albumes, /tracker/falta, /galeria/sobres,
       // /2010, /2010/sets, /2010/sets/variantes, /1982/postales, /1982/postales/falta. GitHub Pages has no file at those paths, so its 404.html
       // hands the path back here as /?p=messi/fotos and the clean address returns to the
       // bar. A local file cannot change its path, so there the route rides in the hash
@@ -3932,8 +4014,11 @@
         // A tab without subtabs keeps the last subtab in mind for the next tab, but it is
         // not part of this tab's address
         const sub = hasSubTabs(currentFilter) ? currentSubFilter : null;
+        // A player's Galería section other than Postales is part of it (/messi/galeria/albumes)
+        const section = currentFilter && sub === PHOTOS ? shownPlayerGallery(currentFilter) : "postales";
         // The Galería is / (its Álbumes), /galeria/sobres, /galeria/variantes and so on
-        return [tabSlug(currentFilter) || (sub ? "galeria" : ""), SUB_SLUG[sub]].filter(Boolean).join("/");
+        return [tabSlug(currentFilter) || (sub ? "galeria" : ""), SUB_SLUG[sub], section === "postales" ? "" : section]
+          .filter(Boolean).join("/");
       }
 
       const addressRoute = () => CLEAN_PATHS
@@ -3976,6 +4061,8 @@
           : Object.keys(SUB_SLUG).find(st => SUB_SLUG[st] === second) || null;
         currentFilter    = key;
         currentSubFilter = sub && hasSubTabs(key) && subTabsFor(key).has(sub) ? sub : null;
+        // The Galería section it names (/messi/galeria/hojas); a year there is in Postales
+        if (key && currentSubFilter === PHOTOS) playerGallery = PLAYER_GALLERY.some(t => t.key === third) ? third : "postales";
         if (!document.getElementById("gallery-view").hidden) hideGallery();
         renderTabs();
         updateStats();
