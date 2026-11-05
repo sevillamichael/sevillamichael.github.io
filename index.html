@@ -32,7 +32,7 @@
       <!-- A year page's way back beside its title… -->
       <div class="inv-title-row" id="title-bar">
         <button class="gallery-back-btn" id="gallery-back" type="button" aria-label="Atrás" title="Atrás" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg></button>
-        <h1 class="inv-title" tabindex="-1"><span id="inv-title-text">Colección Panini</span><span class="inv-version">v1.46.0</span></h1>
+        <h1 class="inv-title" tabindex="-1"><span id="inv-title-text">Colección Panini</span><span class="inv-version">v1.46.1</span></h1>
         <!-- …the same title, small, once the bar has stuck to the top (the h1 is the one read out) -->
         <span class="title-bar-text" id="title-bar-text" aria-hidden="true">Colección Panini</span>
         <!-- …and at its end the arrows to the year before and after, as iOS Mail and macOS
@@ -1123,7 +1123,7 @@
               { label: "ARG 20", items: [
                 { label: "Made in Brazil", dot: "violeta", complete: true, photo: "Messi_2022_ARG20_MadeInBrazil.jpg" },
                 { label: "Made in Italy", dot: "violeta", complete: true, photo: "Messi_2022_ARG20_MadeInItaly.jpg" },
-                { label: "Oryx", dot: "granate", complete: false, photo: "Messi_2022_ARG20_Oryx.jpg" },
+                { label: "Oryx", dot: "granate", complete: false, coming: true, photo: "Messi_2022_ARG20_Oryx.jpg" },
                 { label: "USA", dot: "blanca", complete: true, photo: "Messi_2022_ARG20_USA_Blanca.jpg" },
                 { label: "USA", dot: "azulrey", complete: true, photo: "Messi_2022_ARG20_USA_Azul.jpg" },
                 { label: "USA", dot: "roja",   coming: true },
@@ -1232,7 +1232,7 @@
             { id: "variantes",     label: "Variantes", items: [
               { label: "CC Latam",  countNested: true, items: [
                 { label: "Botella",  countNested: true, items: [
-                  { label: "Brasil", total: 14, coming: true, sub: [
+                  { label: "Brasil", total: 14, complete: true, sub: [
                     "CC1 Lamine Yamal",
                     "CC2 Joshua Kimmich",
                     "CC3 Harry Kane",
@@ -3487,9 +3487,12 @@
         // A year opens on its first tab (Álbum, Sobres or Sets, whichever it has first)
         showGallery(year, null);
         setAddress(viewRoute());
-        // The card is hidden now. Start at the year's title: a keyboard user is not left
-        // on nothing, and a page opened from far down the grid opens at its top.
-        document.querySelector(".inv-title").focus();
+        // The card is hidden now. A page opened from far down the grid opens at its top (the
+        // title is in the sticky bar, so focusing it alone scrolled nothing), and a keyboard
+        // user starts at the year's title, not on nothing. Back still returns to the card's
+        // place: the list's scroll was kept with its history step.
+        window.scrollTo(0, 0);
+        document.querySelector(".inv-title").focus({ preventScroll: true });
       }
 
       document.getElementById("albums-grid").addEventListener("click", e => {
@@ -3727,7 +3730,9 @@
         lightbox.classList.add("is-open");
         updateLightboxImage();
         lightbox.focus();
-        document.body.style.overflow = "hidden";
+        // The page behind holds still: the root and the body both (iOS Safari scrolled the
+        // page under the viewer with only the body's overflow hidden), see also touchmove below
+        document.documentElement.style.overflow = document.body.style.overflow = "hidden";
       }
 
       function updateLightboxImage() {
@@ -3776,7 +3781,7 @@
         lightbox.classList.remove("is-open");
         // Dropping the image (not src = "", which the browser reports as a failed load)
         lightboxImg.removeAttribute("src");
-        document.body.style.overflow = "";
+        document.documentElement.style.overflow = document.body.style.overflow = "";
         if (lbReturnFocus && typeof lbReturnFocus.focus === "function") lbReturnFocus.focus();
         lbReturnFocus = null;
       }
@@ -3864,6 +3869,12 @@
         if (!e.target.closest(".lightbox-img, .lightbox-prev, .lightbox-next, .lightbox-place")) closeLightbox();
       });
       lbPlace.addEventListener("click", () => goToPlace(lbImages[lbIndex].place));
+      // A finger dragged on the viewer moved the page behind it on a phone. Nothing in the
+      // viewer scrolls, so a one-finger drag does nothing; a pinch still zooms, and a photo
+      // zoomed in still pans.
+      lightbox.addEventListener("touchmove", e => {
+        if (e.touches.length === 1 && !(window.visualViewport && visualViewport.scale > 1)) e.preventDefault();
+      }, { passive: false });
       lbPrev.addEventListener("click", e => { e.stopPropagation(); lightboxNav(-1); });
       lbNext.addEventListener("click", e => { e.stopPropagation(); lightboxNav(1); });
 

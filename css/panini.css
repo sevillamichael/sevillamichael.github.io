@@ -1161,6 +1161,8 @@ html {
   align-items: center;
   justify-content: center;
   padding: calc(68px + env(safe-area-inset-top)) 76px 24px;
+  /* a drag that reaches its edge stays in it, rather than scrolling the page behind */
+  overscroll-behavior: contain;
   animation: fadeIn 0.18s ease both;
   cursor: pointer;
 }
