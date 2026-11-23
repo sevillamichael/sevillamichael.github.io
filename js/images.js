@@ -206,6 +206,7 @@ const GRID_PREVIEWS = {
 const SET_PREVIEWS = {
   "CocaCola_2010_Alemania.jpg": [[0.452, 0.596]],
   "CocaCola_2010_Latam.jpg": [[0.919, 0.597]],
+  "CocaCola_2010_SinNumero.jpg": [[0.925, 1.205], [0.925, 1.205], [0.925, 1.205], [0.925, 0.901]],
   "CocaCola_2010_TrophyTour.jpg": [[0.292, 0.222]],
   "Otros_2010_TournamentTracker.jpg": [[0.887, 1.205], [0.887, 0.597]],
   "Variantes_2010_Brasil.jpg": [[0.596, 0.492]],
@@ -227,6 +228,7 @@ const SET_PREVIEWS = {
   "CocaCola_2022_Europa_Botella.jpg": [[0.800, 1.205]],
   "CocaCola_2022_Europa_Numerada.jpg": [[0.804, 1.205]],
   "McDonalds_2022_OrienteMedio.jpg": [[0.929, 0.597]],
+  "Otros_2022_Extras_MadeInBrazil.jpg": [[0.919, 1.205], [0.919, 1.205], [0.919, 1.205], [0.919, 1.205], [0.919, 1.205]],
   "Otros_2026_Tarjetas_China.jpg": [[0.429, 0.864]],
   "Otros_2026_Tarjetas_CocaCola.jpg": [[0.864, 0.901]],
   "Otros_2026_Tarjetas_HostCities.jpg": [[0.874, 1.205]],
