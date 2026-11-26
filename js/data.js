@@ -430,7 +430,7 @@ const ALBUMS = [
           { label: "Made in Brazil",      dot: "azul",   complete: true, photo: "Ronaldo_2010_559_MadeInBrazil.jpg" },
           { label: "Made in Italy",       dot: "azul",   complete: true, photo: "Ronaldo_2010_559_MadeInItaly_Azul.jpg" },
           { label: "Made in Italy",       dot: "negra",  complete: true, photo: "Ronaldo_2010_559_MadeInItaly_Negra.jpg" },
-          { label: "Ind. Argentina",      dot: "negra",  complete: false },
+          { label: "Ind. Argentina",      dot: "negra",  coming: true },
           { label: "Swiss",               dot: "amarilla", complete: true, photo: "Ronaldo_2010_559_Swiss.jpg" },
         ] },
       ] },
@@ -553,7 +553,7 @@ const ALBUMS = [
         { label: "523", items: [
           { label: "Made in Brazil", complete: true, photo: "Ronaldo_2014_523_MadeInBrazil.jpg" },
           { label: "Made in Italy",  complete: true, photo: "Ronaldo_2014_523_MadeInItaly.jpg" },
-          { label: "Ind. Argentina", complete: false },
+          { label: "Ind. Argentina", coming: true },
           { label: "Platinum",       complete: true, photo: "Ronaldo_2014_523_Platinum.jpg" },
         ] },
       ] },
@@ -759,7 +759,7 @@ const ALBUMS = [
         { label: "118", items: [
           { label: "Made in Brazil", dot: "rosada", complete: true, photo: "Ronaldo_2018_118_MadeInBrazil.jpg" },
           { label: "Made in Italy",  dot: "rosada", complete: true, photo: "Ronaldo_2018_118_MadeInItaly.jpg" },
-          { label: "Ind. Argentina", dot: "rosada", complete: false },
+          { label: "Ind. Argentina", dot: "rosada", coming: true },
         ] },
         { label: "130", items: [
           { label: "Made in Brazil", dot: "negra", complete: true, photo: "Ronaldo_2018_130_MadeInBrazil.jpg" },
@@ -910,7 +910,7 @@ const ALBUMS = [
         { label: "ARG 19", items: [
           { label: "Made in Brazil", dot: "naranja", complete: true, photo: "Messi_2022_ARG19_MadeInBrazil.jpg" },
           { label: "Made in Italy", dot: "naranja", complete: true, photo: "Messi_2022_ARG19_MadeInItaly.jpg" },
-          { label: "Ind. Argentina", dot: "naranja", complete: false },
+          { label: "Ind. Argentina", dot: "naranja", coming: true },
         ] },
         { label: "ARG 20", items: [
           { label: "Made in Brazil", dot: "violeta", complete: true, photo: "Messi_2022_ARG20_MadeInBrazil.jpg" },
@@ -939,7 +939,7 @@ const ALBUMS = [
         { label: "POR 17", items: [
           { label: "Made in Brazil", dot: "naranja", complete: true, photo: "Ronaldo_2022_POR17_MadeInBrazil.jpg" },
           { label: "Made in Italy", dot: "naranja", complete: true, photo: "Ronaldo_2022_POR17_MadeInItaly.jpg" },
-          { label: "Ind. Argentina", dot: "naranja", complete: false },
+          { label: "Ind. Argentina", dot: "naranja", coming: true },
         ] },
         { label: "POR 18", items: [
           { label: "Made in Brazil", dot: "violeta", complete: true, photo: "Ronaldo_2022_POR18_MadeInBrazil.jpg" },
@@ -968,7 +968,7 @@ const ALBUMS = [
         { label: "FRA 18", items: [
           { label: "Made in Brazil", dot: "naranja", complete: true, photo: "Mbappe_2022_FRA18_MadeInBrazil.jpg" },
           { label: "Made in Italy", dot: "naranja", complete: true, photo: "Mbappe_2022_FRA18_MadeInItaly.jpg" },
-          { label: "Ind. Argentina", dot: "naranja", complete: false },
+          { label: "Ind. Argentina", dot: "naranja", coming: true },
         ] },
         { label: "FRA 19", items: [
           { label: "Made in Brazil", dot: "violeta", complete: true, photo: "Mbappe_2022_FRA19_MadeInBrazil.jpg" },
@@ -1277,7 +1277,7 @@ const ALBUMS = [
         { label: "ARG 17", items: [
           { label: "Made in Brazil",     complete: true, photo: "Messi_2026_ARG17_MadeInBrazil.jpg" },
           { label: "Made in Italy",      complete: true, photo: "Messi_2026_ARG17_MadeInItaly.jpg" },
-          { label: "Ind. Argentina",     complete: false },
+          { label: "Ind. Argentina",     coming: true },
           { label: "United", dot: "lima",   complete: true, photo: "Messi_2026_ARG17_United.jpg" },
           { label: "USA", dot: "blanca", complete: true, photo: "Messi_2026_ARG17_USA_Blanca.jpg" },
           { label: "USA", dot: "azulrey", complete: true, photo: "Messi_2026_ARG17_USA_Azul.jpg" },
@@ -1303,7 +1303,7 @@ const ALBUMS = [
         { label: "POR 15", items: [
           { label: "Made in Brazil",     complete: true, photo: "Ronaldo_2026_POR15_MadeInBrazil.jpg" },
           { label: "Made in Italy",      complete: true, photo: "Ronaldo_2026_POR15_MadeInItaly.jpg" },
-          { label: "Ind. Argentina",     complete: false },
+          { label: "Ind. Argentina",     coming: true },
           { label: "United", dot: "lima",   complete: true, photo: "Ronaldo_2026_POR15_United.jpg" },
           { label: "USA", dot: "blanca", complete: true, photo: "Ronaldo_2026_POR15_USA_Blanca.jpg" },
           { label: "USA", dot: "azulrey", complete: true, photo: "Ronaldo_2026_POR15_USA_Azul.jpg" },
@@ -1329,7 +1329,7 @@ const ALBUMS = [
         { label: "FRA 20", items: [
           { label: "Made in Brazil",     complete: true, photo: "Mbappe_2026_FRA20_MadeInBrazil.jpg" },
           { label: "Made in Italy",      complete: true, photo: "Mbappe_2026_FRA20_MadeInItaly.jpg" },
-          { label: "Ind. Argentina",     complete: false },
+          { label: "Ind. Argentina",     coming: true },
           { label: "Plata", dot: "plateada", complete: false },
           { label: "United", dot: "lima",   complete: true, photo: "Mbappe_2026_FRA20_United.jpg" },
           { label: "USA", dot: "blanca", complete: true, photo: "Mbappe_2026_FRA20_USA_Blanca.jpg" },
