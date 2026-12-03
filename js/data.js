@@ -120,7 +120,7 @@ const ALBUMS = [
         { cat: "Uruguay", names: ["Escudo Uruguay", "Raul Moller", "Alfonso Dario Pereyra", "Alberto Santelli", "Fernando Morena"] },
         { cat: "Gales", names: ["Escudo Gales", "Joey Jones", "Terry Yorath", "Leighton James", "John Toshack"] },
       ] } },
-  { year: 1982, host: "España",             postales: { owned: "2-3, 5-13, 15-26, 28-37, 41, 46-65, 67-84, 86-112, 114-116, 118-120, 122-123, 125-126, 128-168, 171, 173-175, 177-179, 181-200, 202-218, 220, 223-233, 235-245, 247-249, 251-252, 255-266, 268-274, 276-278, 280-287, 289-294, 296-306, 308-326, 328-345, 347-371, 373, 376, 378, 382-415, 417-424, 426-427", coming: "14, 27, 38-40, 42, 44-45, 66, 85, 113, 117, 121, 124, 127, 169-170, 172, 176, 180, 201, 219, 221-222, 234, 246, 253-254, 267, 275, 279, 288, 295, 307, 327, 346, 372, 374-375, 377, 379-381, 416, 425", groups: [
+  { year: 1982, host: "España",             postales: { owned: "2-3, 5-42, 44-249, 251-427", groups: [
         { cat: "Especial", names: ["1982 Fifa World Cup", "FIFA Weltpokal", "Naranjito", "Espana 82"] },
         { cat: "Póster", names: ["Madrid", "Barcelona", "Sevilla", "Vigo", "La Coruna", "Gijon"] },
         { cat: "Estadio", names: ["Madrid - Estadio Santiago Bernabéu", "Madrid - Estadio Vicente Calderón", "Barcelona - Estadio Nou Camp", "Barcelona - Estadio Sarriá", "Sevilla - Estadio Sánchez Pizjuán", "Sevilla - Estadio Benito Villamarín"] },
@@ -598,10 +598,10 @@ const ALBUMS = [
           ] },
         ] },
         { label: "Firminho", countNested: true, items: [
-          { label: "357 Brazil", dot: "rosada", coming: true },
+          { label: "357 Brazil", dot: "rosada", complete: true, photo: "Variantes_2018_Firminho_357_Brazil.jpg" },
           { label: "357 Italy",  dot: "rosada", complete: true, photo: "Variantes_2018_Firminho_357_Italy.jpg" },
           { label: "369 Brazil", dot: "negra",  complete: false },
-          { label: "369 Italy",  dot: "negra",  coming: true },
+          { label: "369 Italy",  dot: "negra",  complete: true, photo: "Variantes_2018_Firminho_369_Italy.jpg" },
         ] },
         { label: "CC México", countNested: true, items: [
           { label: "Botella",  total: 9, complete: true, photo: "CocaCola_2018_Mexico_Botella.jpg", sub: [
@@ -777,7 +777,7 @@ const ALBUMS = [
         { label: "209", items: [
           { label: "Made in Brazil", dot: "negra", complete: true, photo: "Mbappe_2018_209_MadeInBrazil.jpg" },
           { label: "Made in Italy",  dot: "negra", complete: true, photo: "Mbappe_2018_209_MadeInItaly.jpg" },
-          { label: "Gold",                         dot: "dorada", complete: false },
+          { label: "Gold",                         dot: "dorada", coming: true },
         ] },
       ] },
     ] },
@@ -915,7 +915,7 @@ const ALBUMS = [
         { label: "ARG 20", items: [
           { label: "Made in Brazil", dot: "violeta", complete: true, photo: "Messi_2022_ARG20_MadeInBrazil.jpg" },
           { label: "Made in Italy", dot: "violeta", complete: true, photo: "Messi_2022_ARG20_MadeInItaly.jpg" },
-          { label: "Oryx", dot: "granate", coming: true, photo: "Messi_2022_ARG20_Oryx.jpg" },
+          { label: "Oryx", dot: "granate", complete: true, photo: "Messi_2022_ARG20_Oryx.jpg" },
           { label: "USA", dot: "blanca", complete: true, photo: "Messi_2022_ARG20_USA_Blanca.jpg" },
           { label: "USA", dot: "azulrey", complete: true, photo: "Messi_2022_ARG20_USA_Azul.jpg" },
           { label: "USA", dot: "roja",   complete: true, photo: "Messi_2022_ARG20_USA_Roja.jpg" },
@@ -1139,7 +1139,7 @@ const ALBUMS = [
           { label: "United",         dot: "lima",   sheets: 6, total: 120, complete: false },
           { label: "USA",            dot: "blanca", sheets: 6, total: 120, complete: false },
         ] },
-        { label: "España", sheets: 2, total: 12, coming: true },
+        { label: "España", sheets: 2, total: 12, complete: true },
         { label: "Costco", sheets: 27, complete: true },
         { label: "USA",    sheets: 2,  complete: true },
       ] },
@@ -1187,7 +1187,7 @@ const ALBUMS = [
           ] },
         ] },
         { label: "Extras", countNested: true, keepOrder: true, items: [
-          { label: "Made in Brazil", total: 80, complete: true, sub: [
+          { label: "Made in Brazil", total: 80, complete: true, photo: "Otros_2026_Extras_MadeInBrazil.jpg", pages: 5, sub: [
             "Lionel Messi",
             "Cristiano Ronaldo",
             "Kylian Mbappé",
@@ -1209,27 +1209,27 @@ const ALBUMS = [
             "Jude Bellingham",
             "Luka Modrić",
           ] },
-          { label: "PRIZM", total: 20, coming: true, sub: [
+          { label: "PRIZM", total: 20, complete: true, photo: "Otros_2026_Extras_Prizm.jpg", pages: 2, sub: [
             "Lionel Messi",
-            "Cristiano Ronaldo",
-            "Kylian Mbappé",
-            "Lamine Yamal",
-            "Raúl Jiménez",
-            "Heung-min Son",
-            "Alphonso Davies",
-            "Vinícius Júnior",
-            "Achraf Hakimi",
-            "Christian Pulisic",
-            "Florian Wirtz",
-            "Moisés Caicedo",
-            "Cody Gakpo",
             "Jérémy Doku",
-            "Mohamed Salah",
-            "Federico Valverde",
-            "Erling Haaland",
+            "Vinícius Júnior",
+            "Alphonso Davies",
             "Luis Díaz",
-            "Jude Bellingham",
             "Luka Modrić",
+            "Moisés Caicedo",
+            "Mohamed Salah",
+            "Jude Bellingham",
+            "Kylian Mbappé",
+            "Florian Wirtz",
+            "Heung-min Son",
+            "Raúl Jiménez",
+            "Achraf Hakimi",
+            "Cody Gakpo",
+            "Erling Haaland",
+            "Cristiano Ronaldo",
+            "Lamine Yamal",
+            "Federico Valverde",
+            "Christian Pulisic",
           ] },
         ] },
         { label: "CC USA Error", total: 1, complete: true, photo: "CocaCola_2026_USA_Error.jpg", sub: [
@@ -1291,12 +1291,12 @@ const ALBUMS = [
               { label: "Oro",    dot: "oro", complete: true, photo: "Messi_2026_Extra_Oro.jpg" },
           ] },
           { label: "Made in Italy", items: [
-              { label: "Base",   dot: "lila", coming: true },
-              { label: "Bronce", dot: "bronce", coming: true },
-              { label: "Plata",  dot: "plateada", coming: true },
+              { label: "Base",   dot: "lila", complete: true, photo: "Messi_2026_Extra_Base_MadeInItaly.jpg" },
+              { label: "Bronce", dot: "bronce", complete: true, photo: "Messi_2026_Extra_Bronce_MadeInItaly.jpg" },
+              { label: "Plata",  dot: "plateada", complete: true, photo: "Messi_2026_Extra_Plata_MadeInItaly.jpg" },
               { label: "Oro",    dot: "oro", complete: false },
           ] },
-          { label: "PRIZM", coming: true },
+          { label: "PRIZM", complete: true, photo: "Messi_2026_Extra_Prizm.jpg" },
         ] },
       ] },
       { id: "cristiano", label: "Ronaldo",            afterPostales: true, items: [
@@ -1317,12 +1317,12 @@ const ALBUMS = [
               { label: "Oro",    dot: "oro", complete: false, photo: "Ronaldo_2026_Extra_Oro.jpg" },
           ] },
           { label: "Made in Italy", items: [
-              { label: "Base",   dot: "lila", coming: true },
-              { label: "Bronce", dot: "bronce", coming: true },
-              { label: "Plata",  dot: "plateada", coming: true },
-              { label: "Oro",    dot: "oro", coming: true },
+              { label: "Base",   dot: "lila", complete: true, photo: "Ronaldo_2026_Extra_Base_MadeInItaly.jpg" },
+              { label: "Bronce", dot: "bronce", complete: true, photo: "Ronaldo_2026_Extra_Bronce_MadeInItaly.jpg" },
+              { label: "Plata",  dot: "plateada", complete: true, photo: "Ronaldo_2026_Extra_Plata_MadeInItaly.jpg" },
+              { label: "Oro",    dot: "oro", complete: true, photo: "Ronaldo_2026_Extra_Oro_MadeInItaly.jpg" },
           ] },
-          { label: "PRIZM", coming: true },
+          { label: "PRIZM", complete: true, photo: "Ronaldo_2026_Extra_Prizm.jpg" },
         ] },
       ] },
       { id: "mbappe",    label: "Mbappé",            afterPostales: true, items: [
@@ -1335,7 +1335,7 @@ const ALBUMS = [
           { label: "USA", dot: "blanca", complete: true, photo: "Mbappe_2026_FRA20_USA_Blanca.jpg" },
           { label: "USA", dot: "azulrey", complete: true, photo: "Mbappe_2026_FRA20_USA_Azul.jpg" },
           { label: "USA", dot: "roja",   complete: true, photo: "Mbappe_2026_FRA20_USA_Roja.jpg" },
-          { label: "USA", dot: "violeta", coming: true },
+          { label: "USA", dot: "morada", complete: true, photo: "Mbappe_2026_FRA20_USA_Morada.jpg" },
         ] },
         { label: "Extras", items: [
           { label: "Made in Brazil", items: [
@@ -1350,7 +1350,7 @@ const ALBUMS = [
               { label: "Plata",  dot: "plateada", complete: false },
               { label: "Oro",    dot: "oro", complete: false },
           ] },
-          { label: "PRIZM", coming: true },
+          { label: "PRIZM", complete: true, photo: "Mbappe_2026_Extra_Prizm.jpg" },
         ] },
       ] },
     ] },
@@ -1359,4 +1359,4 @@ const ALBUMS = [
 // Colour dot names (their colours are .dot-<key> in css/panini.css)
 const DOT_NAME = { blanca: "Blanca", plateada: "Plateada", azul: "Azul", azulrey: "Azul rey", roja: "Roja", rosada: "Rosada",
                    naranja: "Naranja", violeta: "Violeta", lima: "Verde lima", granate: "Granate", amarilla: "Amarilla", dorada: "Dorada",
-                   carmesi: "Carmesí", lila: "Lila", bronce: "Bronce", oro: "Oro", negra: "Negra" };
+                   carmesi: "Carmesí", lila: "Lila", bronce: "Bronce", oro: "Oro", negra: "Negra", morada: "Morada" };
