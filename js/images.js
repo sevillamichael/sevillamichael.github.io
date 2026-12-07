@@ -212,17 +212,23 @@ const GRID_PREVIEWS = {
 
 // Set preview sizes in pocket sheets [width, height], one per sheet, as scanner/codigo/pages.swift prints them
 const SET_PREVIEWS = {
+  "Hojas_1998_Iran.jpg": [[1.085, 1.170]],
+  "Hojas_2006_Actualizacion.jpg": [[0.934, 0.681]],
   "CocaCola_2010_Alemania.jpg": [[0.452, 0.596]],
   "CocaCola_2010_Latam.jpg": [[0.919, 0.597]],
   "CocaCola_2010_SinNumero.jpg": [[0.925, 1.205], [0.925, 1.205], [0.925, 1.205], [0.925, 0.901]],
   "CocaCola_2010_TrophyTour.jpg": [[0.292, 0.222]],
   "Otros_2010_TournamentTracker.jpg": [[0.887, 1.205], [0.887, 0.597]],
   "Variantes_2010_Brasil.jpg": [[0.596, 0.492]],
+  "Hojas_2010_Actualizacion_VersionDe8.jpg": [[0.754, 1.181], [0.754, 1.181], [0.754, 1.181], [0.754, 1.181], [0.754, 1.181]],
+  "Hojas_2010_UK.jpg": [[0.937, 1.372]],
   "CocaCola_2014_Europa.jpg": [[0.452, 0.901]],
   "CocaCola_2014_Mexico.jpg": [[0.891, 0.597]],
   "Variantes_2014_Brasil.jpg": [[0.923, 0.901]],
   "Variantes_2014_Ecuador.jpg": [[0.924, 0.901]],
   "Otros_2014_Colombia.jpg": [[0.222, 0.292]],
+  "Hojas_2014_Actualizacion.jpg": [[1.104, 1.462], [1.104, 1.462], [1.104, 1.462]],
+  "Hojas_2014_Italia.jpg": [[0.666, 0.585]],
   "Variantes_2018_Firminho_357_Brazil.jpg": [[0.220, 0.292]],
   "Variantes_2018_Firminho_357_Italy.jpg": [[0.220, 0.292]],
   "Variantes_2018_Firminho_369_Italy.jpg": [[0.221, 0.292]],
@@ -234,11 +240,14 @@ const SET_PREVIEWS = {
   "McDonalds_2018_Portugal.jpg": [[0.931, 0.597]],
   "McDonalds_2018_Rusia.jpg": [[0.925, 0.597]],
   "McDonalds_2018_SinNumero.jpg": [[0.920, 1.205], [0.920, 1.205], [0.920, 0.597]],
+  "Hojas_2018_Actualizacion_Brasil.jpg": [[1.104, 1.462], [1.104, 1.462], [1.104, 1.462], [1.104, 1.462]],
   "CocaCola_2022_America_Numerada.jpg": [[0.876, 0.596]],
   "CocaCola_2022_Europa_Botella.jpg": [[0.800, 1.205]],
   "CocaCola_2022_Europa_Numerada.jpg": [[0.804, 1.205]],
   "McDonalds_2022_OrienteMedio.jpg": [[0.929, 0.597]],
   "Otros_2022_Extras_MadeInBrazil.jpg": [[0.919, 1.205], [0.919, 1.205], [0.919, 1.205], [0.919, 1.205], [0.919, 1.205]],
+  "Hojas_2022_Actualizacion.jpg": [[0.885, 1.462], [0.885, 1.462], [0.885, 1.462], [0.885, 1.462]],
+  "Hojas_2022_Winner.jpg": [[1.087, 0.659], [1.087, 0.659], [1.087, 0.659]],
   "Otros_2026_Tarjetas_China.jpg": [[0.429, 0.864]],
   "Otros_2026_Tarjetas_CocaCola.jpg": [[0.864, 0.901]],
   "Otros_2026_Tarjetas_HostCities.jpg": [[0.874, 1.205]],
@@ -250,6 +259,10 @@ const SET_PREVIEWS = {
   "CocaCola_2026_USA_Numerada.jpg": [[0.916, 0.901]],
   "CocaCola_2026_USA_Error.jpg": [[0.207, 0.292]],
   "McDonalds_2026.jpg": [[1.205, 0.920], [1.205, 0.920]],
+  "Hojas_2026_Espana.jpg": [[0.678, 1.219]],
+  "Hojas_2026_USA.jpg": [[0.822, 1.218]],
+  "Hojas_2026_Actualizacion_Internacional.jpg": [[0.883, 1.463], [0.883, 1.463], [0.883, 1.463], [0.883, 1.463], [0.883, 1.463], [0.883, 1.463]],
+  "Hojas_2026_Costco.jpg": [[0.881, 0.585], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181]],
   // A player's sheets (assets/players/<id>/hojas/fronts/)
   "Ronaldo_2006_Hoja.jpg": [[0.937, 0.680]],
   "Messi_2010_Hoja.jpg": [[0.665, 0.585]],
@@ -262,6 +275,7 @@ const SET_PREVIEWS = {
   "CocaCola_2026_Europa_Botella.jpg": [[0.800, 0.901]],
   "CocaCola_2026_Europa_Numerada.jpg": [[0.868, 0.901]],
   "CocaCola_2026_Europa_Mini.jpg": [[0.918, 0.901]],
+  "Hojas_2026_Winner.jpg": [[1.196, 0.725], [1.196, 0.725], [1.196, 0.725]],
 };
 
 // File names have no accents (Espana): they come back here
