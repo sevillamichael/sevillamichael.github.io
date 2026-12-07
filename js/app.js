@@ -777,8 +777,7 @@ function updateStats() {
 // ── Gallery ────────────────────────────────────────────────────────────
 let currentGalleryYear = null;
 let currentGalleryTab  = null;
-let currentSetAlbum    = null; // the year whose Sets tab is open, its tab label and subtab
-let currentSetLabel    = "";
+let currentSetAlbum    = null; // the year and Sets section whose tab is open
 let currentSetSection  = null;
 let currentGridSet     = null;
 let gridFilter         = null; // null = all; else "is-confirmed" | "is-pending" | "is-coming"
@@ -848,16 +847,16 @@ function renderStickerGrid() {
     `<p class="gallery-section-label">${count}</p>${body}`;
 }
 
-// A year's tabs: Álbumes, Sobres, then Postales (1970-82) or Sets
+// A year's tabs: Álbumes, Sobres, then Postales (1970-82) or one per Sets section (as the Galería)
 function galleryTabsFor(album, counts) {
   const tabs = [];
   if (counts.albumPaths.length) tabs.push({ key: "albumes", label: counts.albumPaths.length === 1 ? "Álbum" : "Álbumes" });
   if (counts.sobrePaths.length) tabs.push({ key: "sobres",  label: counts.sobrePaths.length === 1 ? "Sobre" : "Sobres" });
-  // Postales for the 1970-82 checklist; Sets once a later year has a subtab to show
+  // Postales for the 1970-82 checklist; later years a tab per section with sets
   if (album.postales && isGridSet(album.postales)) {
     tabs.push({ key: "postales", label: "Postales" });
-  } else if (album.postales && setSectionsFor(album).length) {
-    tabs.push({ key: "postales", label: "Sets" });
+  } else if (album.postales) {
+    setSectionsFor(album).forEach(sec => tabs.push({ key: slugOf(sec), label: sec, section: sec }));
   }
   return tabs;
 }
@@ -998,7 +997,6 @@ function showGalleryTab(key) {
   document.getElementById("gallery-set-section").hidden = !isSet;
   if (isSet) {
     const tabDef  = tabs.find(t => t.key === key);
-    const label   = tabDef ? tabDef.label : "";
     const headEl  = document.getElementById("gallery-set-label");
     const gset    = setForFilter(album, key);
     if (key === "postales" && gset && gset.owned !== undefined) {
@@ -1009,16 +1007,15 @@ function showGalleryTab(key) {
       renderGalleryTabs(tabs);
       return;
     }
-    currentSetAlbum = album;
-    currentSetLabel = label;
-    headEl.hidden = true; // the count sits under the subtabs, as on a 1970-82 grid
+    currentSetAlbum   = album;
+    currentSetSection = tabDef ? tabDef.section : null;
+    headEl.hidden = true; // the count sits under the tabs, as on a 1970-82 grid
     renderSetSection();
   }
   renderGalleryTabs(tabs);
 }
 
-// Sets tab: a subtab per section, its count and its sets; a year opens on the first subtab with a photo.
-// Postales shows only once one of its sets has a photo
+// A Sets section's tab: its count and its sets. Postales shows only once one of its sets has a photo
 const PHOTO_ONLY_SECTIONS = [POSTALES];
 // A set scanned sticker by sticker (stickers on a postales item; none yet)
 const stickersOf = album => (album.postales.items || []).find(it => it.stickers);
@@ -1028,43 +1025,26 @@ const setSectionsFor = album => {
     .filter(sec => !PHOTO_ONLY_SECTIONS.includes(sec) || sectionHasPhotos(album, sec));
   return SET_SECTIONS.filter(sec => found.includes(sec)).concat(found.filter(sec => !SET_SECTIONS.includes(sec)));
 };
+// The section a year's old Sets address (/2010/sets) opens: its first with a photo
 const defaultSetSection = album => {
   const sections = setSectionsFor(album);
   return sections.find(sec => sectionHasPhotos(album, sec)) || sections[0];
 };
-let setSectionYear   = null;  // the year the subtab was last shown for
-let setSectionPinned = false; // an address named the subtab: keep it even without photos
 
 function renderSetSection() {
   const album  = currentSetAlbum;
   const panel  = document.getElementById("gallery-set-panel");
-  const photos = setPhotos(album, true);
-  const sections = setSectionsFor(album);
-  if (album.year !== setSectionYear) {
-    // Arriving at a year: keep the subtab you were on when this year has photos in it
-    const keep = sections.includes(currentSetSection) &&
-                 (setSectionPinned || sectionHasPhotos(album, currentSetSection));
-    if (!keep) currentSetSection = defaultSetSection(album);
-    setSectionYear = album.year;
-    setSectionPinned = false;
-  } else if (!sections.includes(currentSetSection)) currentSetSection = defaultSetSection(album);
-  const shown = photos.filter(ph => ph.section === currentSetSection);
-  const bar = sections.map(sec => {
-    const active = sec === currentSetSection;
-    return `<button class="view-tab grid-filter-btn set-section-btn${active ? " is-active" : ""}" data-section="${esc(sec)}" type="button" aria-pressed="${active}">${esc(sec)}</button>`;
-  }).join("");
-  // Counts the subtab's sets (a set's second sheet is the same set)
+  const shown  = setPhotos(album, true).filter(ph => ph.section === currentSetSection);
+  // Counts the tab's sets (a set's second sheet is the same set)
   const n = shown.filter(ph => !(ph.page > 1)).length;
-  const figure = (ph, phone, web, vars) => setFigure(ph, `${currentSetLabel} ${album.year}`, "", vars);
+  const figure = (ph, phone, web, vars) => setFigure(ph, `${currentSetSection} ${album.year}`, "", vars);
   panel.className = "";
   const set = currentSetSection === POSTALES && stickersOf(album);
   if (set) {
-    panel.innerHTML = `<div class="grid-filter">${bar}</div>` +
-      `<p class="gallery-section-label">Total: ${set.stickers.files.length} de ${set.total}</p>${stickerSheetsHtml(set.stickers)}`;
+    panel.innerHTML = `<p class="gallery-section-label">Total: ${set.stickers.files.length} de ${set.total}</p>${stickerSheetsHtml(set.stickers)}`;
     return;
   }
-  panel.innerHTML = `<div class="grid-filter">${bar}</div>` +
-    `<p class="gallery-section-label">Total: ${n}</p>` +
+  panel.innerHTML = `<p class="gallery-section-label">Total: ${n}</p>` +
     `<div class="gallery-images item-rows set-rows">${flatRowsHtml(shown, 4, setWidths, figure, setCap)}</div>`;
   fitNames(panel);
 }
@@ -1143,12 +1123,22 @@ function navigableAlbums() {
   });
 }
 
+// Paging from a Sets section lands on the next year's same section or its first with photos
+function landingTab(album, key) {
+  const tabs = galleryTabsFor(album, imageCounts[album.year] || { albumPaths: [], sobrePaths: [] });
+  const tab = tabs.find(t => t.key === key);
+  if (tab && (!tab.section || sectionHasPhotos(album, tab.section))) return key;
+  if (key === "albumes" || key === "sobres") return null;
+  const sec = tabs.find(t => t.section && sectionHasPhotos(album, t.section)) || tabs.find(t => t.section || t.key === "postales");
+  return sec ? sec.key : null;
+}
+
 function navigateGallery(dir) {
   const nav = navigableAlbums();
   const to = nav[nav.findIndex(a => a.year === currentGalleryYear) + dir];
   if (!to) return; // the first and last years stop there, as Apple's arrows do
-  // Stays on the same tab when the next year has it
-  showGallery(to.year, currentGalleryTab);
+  // Stays on the same tab when the next year has it (a section, when it has photos there)
+  showGallery(to.year, landingTab(to, currentGalleryTab));
   // Paging through years swaps the address, so Back still returns to the list
   setAddress(viewRoute(), "replace");
   window.scrollTo(0, 0); // another year is another page: start at its top
@@ -1327,15 +1317,6 @@ document.getElementById("gallery-back").addEventListener("click", goBack);
 document.getElementById("gallery-prev").addEventListener("click", () => navigateGallery(-1));
 document.getElementById("gallery-next").addEventListener("click", () => navigateGallery(1));
 document.getElementById("gallery-set-panel").addEventListener("click", e => {
-  const section = e.target.closest(".set-section-btn");
-  if (section) {
-    const refocus = keepFocusIn(e.currentTarget, "data-section");
-    currentSetSection = section.dataset.section;
-    renderSetSection();
-    setAddress(viewRoute(), "replace");
-    refocus();
-    return;
-  }
   const btn = e.target.closest(".grid-filter-btn");
   if (!btn) return;
   const refocus = keepFocusIn(e.currentTarget, "data-gf");
@@ -1562,14 +1543,14 @@ function closeLightbox() {
 
 // The file a photo shows in full (a preview's data-full, else its own address)
 const photoPath = el => el.dataset.full || el.getAttribute("data-src") || el.getAttribute("src");
-// Where a Galería photo sits: its World Cup, and the tab (and Sets subtab) that shows it
+// Where a Galería photo sits: its World Cup, and the tab that shows it
 function placeOf(path) {
   for (const album of ALBUMS) {
     const lists = IMAGE_LISTS[album.year] || {};
     if ((lists.albumPaths || []).includes(path)) return { year: album.year, tab: "albumes", path };
     if ((lists.sobrePaths || []).includes(path)) return { year: album.year, tab: "sobres", path };
     const ph = setPhotos(album).find(ph => ph.src === path);
-    if (ph) return { year: album.year, tab: "postales", section: ph.section, path };
+    if (ph) return { year: album.year, tab: slugOf(ph.section), path };
   }
   return null;
 }
@@ -1578,9 +1559,6 @@ function placeOf(path) {
 function goToPlace(place) {
   lbReturnFocus = null; // the photo it was opened from is left behind
   closeLightbox();
-  currentSetSection = place.section || null;
-  setSectionPinned  = !!place.section;
-  if (!place.section) setSectionYear = null;
   showGallery(place.year, place.tab);
   setAddress(viewRoute());
   const img = [...document.querySelectorAll("#gallery-view .gallery-img")]
@@ -1767,15 +1745,11 @@ function viewRoute() {
     const counts = imageCounts[currentGalleryYear] || { albumPaths: [], sobrePaths: [] };
     const tabs   = galleryTabsFor(album, counts);
     const first  = (tabs[0] || {}).key;
-    // A year's Sets tab is /2010/sets; the 1970-82 checklist stays /1982/postales
-    const tab = tabs.find(t => t.key === currentGalleryTab);
-    // A non-default Sets subtab or checklist filter is part of the address
+    // A section is /2010/hojas; the 1970-82 checklist /1982/postales, its filter after it
     const grid = currentGalleryTab === "postales" && isGridSet(album.postales);
-    const sections = currentGalleryTab === "postales" && !grid ? setSectionsFor(album) : [];
-    const sub = grid ? (GRID_SLUG[gridFilter] || "")
-      : sections.length && currentSetSection !== defaultSetSection(album) ? slugOf(currentSetSection) : "";
+    const sub = grid ? (GRID_SLUG[gridFilter] || "") : "";
     return currentGalleryTab && (currentGalleryTab !== first || sub)
-      ? [currentGalleryYear, currentGalleryTab === "postales" && tab ? slugOf(tab.label) : currentGalleryTab, sub].filter(Boolean).join("/")
+      ? [currentGalleryYear, currentGalleryTab, sub].filter(Boolean).join("/")
       : String(currentGalleryYear);
   }
   // The subtab is part of the address
@@ -1804,14 +1778,14 @@ function applyRoute(route) {
   const [first = "", second = "", third = ""] = route.split("/");
   const album = ALBUMS.find(a => String(a.year) === first);
   if (album) {
-    // The Sets subtab or checklist filter the address names
-    currentSetSection = setSectionsFor(album).find(sec => slugOf(sec) === third) || null;
-    setSectionPinned = !!currentSetSection;
-    if (!currentSetSection) setSectionYear = null; // no subtab named: the year's own default
-    if (second === "postales") gridFilter = Object.keys(GRID_SLUG).find(k => GRID_SLUG[k] === third) || null;
-    // /2010/sets is the postales tab; a singular /1990/sobre (an older address) is Sobres
-    const TAB_ALIAS = { sets: "postales", sobre: "sobres", album: "albumes" };
-    showGallery(album.year, TAB_ALIAS[second] || second || null);
+    // The checklist filter the address names
+    if (second === "postales" && isGridSet(album.postales)) gridFilter = Object.keys(GRID_SLUG).find(k => GRID_SLUG[k] === third) || null;
+    // Older addresses: /2010/sets(/hojas) was the Sets tab, a singular /1990/sobre Sobres
+    const TAB_ALIAS = { sobre: "sobres", album: "albumes" };
+    const def = defaultSetSection(album);
+    const tab = second !== "sets" ? TAB_ALIAS[second] || second || null
+      : isGridSet(album.postales) ? "postales" : third || (def ? slugOf(def) : null);
+    showGallery(album.year, tab);
     return true;
   }
   // /sets (Tracker's old name) still opens Tracker
