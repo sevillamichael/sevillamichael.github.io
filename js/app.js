@@ -1,5 +1,11 @@
 // The page's code: draws everything from js/data.js and js/images.js.
 
+// Falta and De camino stay hidden until the eye in the title bar shows them; the browser remembers the choice
+const SHOW_ALL_KEY = "panini.verTodo";
+let showAll = (() => { try { return localStorage.getItem(SHOW_ALL_KEY) === "1"; } catch { return false; } })();
+// The page knows, for the marks it hides with them (the ✓ in panini.css)
+document.documentElement.classList.toggle("show-missing", showAll);
+
 // ── Set status ─────────────────────────────────────────────────────────
 // "1-150, 152, 200-288" → Set{1..150, 152, 200..288}
 function parseRanges(str) {
@@ -433,18 +439,23 @@ function rowsHtml(items, shape, figure) {
   }).join("");
 }
 
-// Wrapping rows (.flat-rows) sized for web and phone at once; cap limits a row with fewer photos than a full one
-function flatRowsHtml(items, perRow, widths, figure, cap) {
-  const fit = k => {
+// Wrapping rows (.flat-rows) sized for web and phone at once; cap limits a row with fewer photos than a full one.
+// minWide [web, phone]: a row of small photos takes the next ones until its widths add up to that, so it still fills
+function flatRowsHtml(items, perRow, widths, figure, cap, minWide = [0, 0]) {
+  const total = list => widths(list).reduce((a, b) => a + b, 0);
+  const fit = (k, min) => {
     const out = [];
-    for (let i = 0; i < items.length; i += k) {
-      const row = items.slice(i, i + k), n = items.length >= k ? k : row.length;
-      const ws = widths(row), sum = ws.reduce((a, b) => a + b, 0) * n / row.length;
+    for (let i = 0; i < items.length;) {
+      let end = Math.min(items.length, i + k);
+      while (end < items.length && total(items.slice(i, end)) < min) end++;
+      const row = items.slice(i, end), n = items.length >= k ? Math.max(k, row.length) : row.length;
+      const ws = widths(row), sum = Math.max(total(row) * n / row.length, min);
       row.forEach((it, j) => out.push([ws[j] / sum, n, cap && items.length < k ? cap(row, j) : null]));
+      i = end;
     }
     return out;
   };
-  const web = fit(perRow), phone = fit(2);
+  const web = fit(perRow, minWide[0]), phone = fit(2, minWide[1]);
   const vars = (p, [s, n, c]) => `; --${p}s: ${s}; --${p}n: ${n}${c === null ? "" : `; --${p}c: ${c}`}`;
   return `<div class="flat-rows">${items.map((it, i) => figure(it, phone[i][0], web[i][0],
     vars("w", web[i]) + vars("p", phone[i]))).join("")}</div>`;
@@ -506,9 +517,9 @@ function renderTabCount(filterKey, subState) {
   }
   el.hidden = !leaves.length;
   if (el.hidden) return;
-  // Todo and De camino: "Total: N"; Tengo and Falta: "Total: n de N"
+  // Todo and De camino: "Total: N"; Tengo and Falta: "Total: n de N" (Tengo just "Total: n" while Falta is hidden)
   const n = subState ? leaves.filter(l => setStatus(l).state === subState).length : leaves.length;
-  el.textContent = subState === "complete" || subState === "pending"
+  el.textContent = (subState === "complete" && showAll) || subState === "pending"
     ? `Total: ${n} de ${leaves.length}`
     : `Total: ${n}`;
 }
@@ -616,8 +627,8 @@ const gallerySetPhotos = st => ALBUMS.flatMap(al => setPhotos(al)
 const yearName = (y, album) => y === "story" ? (album ? "World Cup Story" : "Story") : String(y);
 function galleryWallHtml(kind) {
   if (gallerySection(kind)) {
-    return `<div class="gallery-images item-rows set-rows">${flatRowsHtml(gallerySetPhotos(kind), 4, setWidths,
-      (ph, phone, web, vars) => setFigure(ph, `${gallerySection(kind)} ${yearName(ph.year)}`, `${yearName(ph.year)} · `, vars), setCap)}</div>`;
+    return `<div class="gallery-images item-rows set-rows top-rows">${flatRowsHtml(gallerySetPhotos(kind), 4, setWidths,
+      (ph, phone, web, vars) => setFigure(ph, `${gallerySection(kind)} ${yearName(ph.year)}`, `${yearName(ph.year)} · `, vars), setCap, SET_ROW_MIN)}</div>`;
   }
   const list = kind === "sobres" ? "sobrePaths" : "albumPaths", word = kind === "sobres" ? "Sobre" : "Álbum";
   const yearOf = new Map(ALBUMS.flatMap(al => ((IMAGE_LISTS[al.year] || {})[list] || []).map(src => [src, al.year])));
@@ -652,7 +663,7 @@ function trackerSets(album, subState = null) {
     // A 1970-82 checklist counts its stickers in that state (Tengo reads 365/427)
     if (isGridSet(p)) {
       const n = gridStateCount(p, subState);
-      const st = subState === "complete" ? { state: "none", detail: `${n}/${gridTotal(p)}` } : { state: subState, detail: n };
+      const st = subState === "complete" ? { state: "none", detail: showAll ? `${n}/${gridTotal(p)}` : `${n}` } : { state: subState, detail: n };
       return { sets: n ? ledgerRow("Set", st) : "", rest };
     }
     if (sets.length === 1) {
@@ -673,7 +684,7 @@ const inTracker = a => ["complete", "coming"].some(st => setLedgerRows(a, "posta
 const hasImages = a => { const c = IMAGE_LISTS[a.year]; return !!c && (c.albumPaths.length > 0 || c.sobrePaths.length > 0); };
 
 function renderGrid(filterKey) {
-  const subState = currentSubFilter;
+  const subState = listState();
   renderPlayerGalleryTabs(filterKey, subState);
   renderTabCount(filterKey, subState);
   // The Galería and a player's Galería show photos instead of year cards
@@ -729,6 +740,7 @@ function renderGrid(filterKey) {
     const c = imageCounts[album.year];
     if (c) applyCount(album, c.albumPaths, c.sobrePaths);
   });
+  fitLabels(document.getElementById("albums-grid"));
 }
 
 // ── Stats ──────────────────────────────────────────────────────────────
@@ -791,6 +803,8 @@ function renderStickerGrid() {
   const coming = comingOf(gset);
   const tot    = gridTotal(gset);
   const stateOf = num => owned.has(num) ? "is-confirmed" : coming.has(num) ? "is-coming" : "is-pending";
+  // With Falta and De camino hidden it shows only the stickers in hand, without the filter
+  const filter = showAll ? gridFilter : "is-confirmed";
   // The count sits under the filter, so the heading stays hidden
   headEl.hidden = true;
 
@@ -809,11 +823,12 @@ function renderStickerGrid() {
   ].filter(f => f.key === null || (present.has(f.key) && tally[f.key] < tot));
   // Never leave a filter active without a button to turn it off
   if (gridFilter && !FILTERS.some(f => f.key === gridFilter)) gridFilter = null;
-  // "Total: N", or "Total: n de N" for Tengo and Falta
-  const count = !gridFilter ? `Total: ${tot}`
+  // "Total: N", or "Total: n de N" for Tengo and Falta ("Total: n" while they're hidden)
+  const count = !showAll ? `Total: ${tally["is-confirmed"]}`
+    : !gridFilter ? `Total: ${tot}`
     : gridFilter === "is-coming" ? `Total: ${tally[gridFilter]}`
     : `Total: ${tally[gridFilter]} de ${tot}`;
-  const bar = FILTERS.map(f =>
+  const bar = !showAll ? "" : FILTERS.map(f =>
     `<button class="view-tab grid-filter-btn${f.key === gridFilter ? " is-active" : ""}" data-gf="${f.key ?? ""}" type="button" aria-pressed="${f.key === gridFilter}">${f.label}</button>`).join("");
 
   let n = 0;
@@ -821,7 +836,7 @@ function renderStickerGrid() {
   if (gset.groups) {
     const chip = (num, nm) => {
       const st = stateOf(num);
-      return gridFilter && st !== gridFilter ? "" : `<span class="chip ${st}"><span class="chip-n">${num}</span> ${esc(nm)}${srState(st)}</span>`;
+      return filter && st !== filter ? "" : `<span class="chip ${st}"><span class="chip-n">${num}</span> ${esc(nm)}${srState(st)}</span>`;
     };
     // Groups sharing a category render as one row (1982's posters and stadiums alternate)
     const rows = [], byCat = new Map();
@@ -838,12 +853,12 @@ function renderStickerGrid() {
     let cells = "";
     for (let i = 1; i <= tot; i++) {
       const st = stateOf(i);
-      if (!gridFilter || st === gridFilter) cells += `<div class="grid-cell ${st}">${i}${srState(st)}</div>`;
+      if (!filter || st === filter) cells += `<div class="grid-cell ${st}">${i}${srState(st)}</div>`;
     }
     body = `<div class="sticker-grid">${cells}</div>`;
   }
   panel.className = "";
-  panel.innerHTML = `<div class="grid-filter">${bar}</div>` +
+  panel.innerHTML = (bar ? `<div class="grid-filter">${bar}</div>` : "") +
     `<p class="gallery-section-label">${count}</p>${body}`;
 }
 
@@ -854,7 +869,7 @@ function galleryTabsFor(album, counts) {
   if (counts.sobrePaths.length) tabs.push({ key: "sobres",  label: counts.sobrePaths.length === 1 ? "Sobre" : "Sobres" });
   // Postales for the 1970-82 checklist; later years a tab per section with sets
   if (album.postales && isGridSet(album.postales)) {
-    tabs.push({ key: "postales", label: "Postales" });
+    if (showAll || gridStateCount(album.postales, "complete")) tabs.push({ key: "postales", label: "Postales" });
   } else if (album.postales) {
     setSectionsFor(album).forEach(sec => tabs.push({ key: slugOf(sec), label: sec, section: sec }));
   }
@@ -946,6 +961,23 @@ function fitNames(root) {
     if (cap.style.fontSize !== size) cap.style.fontSize = size;
   });
 }
+// Tracker and player row names shrink toward 11px before they end in "…", as photo names do (only rows on screen)
+function fitLabels(root) {
+  const fits = [...root.querySelectorAll(".count-label-text")].filter(el => el.offsetParent !== null).map(el => {
+    const box = el.parentElement, css = getComputedStyle(box);
+    // The room is the label's, less its caret or colour dot and the gaps beside them
+    const others = [...box.children].filter(c => c !== el)
+      .reduce((w, c) => w + c.getBoundingClientRect().width + parseFloat(css.columnGap || css.gap || 0), 0);
+    return { el, room: box.clientWidth - others - 1, full: parseFloat(css.fontSize), font: [css.fontStyle, css.fontWeight, css.fontFamily] };
+  });
+  fits.forEach(({ el, room, full, font: [style, weight, family] }) => {
+    const wide = px => { measurer.font = `${style} ${weight} ${px}px ${family}`; return measurer.measureText(el.textContent).width; };
+    let px = full;
+    while (px > 11 && wide(px) > room) px -= 0.5;
+    const size = room > 0 && px < full ? `${px}px` : "";
+    if (el.style.fontSize !== size) el.style.fontSize = size;
+  });
+}
 {
   // Refit names only when a section's width changes
   const sections = ["gallery-albums-section", "gallery-sobres-section", "photo-wall"].map(id => document.getElementById(id));
@@ -960,6 +992,11 @@ function fitNames(root) {
   };
   sections.forEach(sec => new ResizeObserver(refit).observe(sec));
   document.fonts.ready.then(() => refit());
+  // The cards' row names, likewise
+  const grid = document.getElementById("albums-grid");
+  let gridWidth = 0;
+  new ResizeObserver(([e]) => { if (e.contentRect.width !== gridWidth) { gridWidth = e.contentRect.width; fitLabels(grid); } }).observe(grid);
+  document.fonts.ready.then(() => fitLabels(grid));
 }
 
 function renderGalleryTabs(tabs) {
@@ -1045,7 +1082,7 @@ function renderSetSection() {
     return;
   }
   panel.innerHTML = `<p class="gallery-section-label">Total: ${n}</p>` +
-    `<div class="gallery-images item-rows set-rows">${flatRowsHtml(shown, 4, setWidths, figure, setCap)}</div>`;
+    `<div class="gallery-images item-rows set-rows top-rows">${flatRowsHtml(shown, 4, setWidths, figure, setCap, SET_ROW_MIN)}</div>`;
   fitNames(panel);
 }
 
@@ -1072,6 +1109,9 @@ const setShape = ph => { const [w, h] = setSize(ph); return w / h; };
 // A row of sets shares one sticker size and fills the width (capped at --row-max)
 const setWidths = row => row.map(ph => setSize(ph)[0]);
 const setCap = (row, j) => setSize(row[j])[0] / Math.max(...row.map(ph => setSize(ph)[1]));
+// A set row is at least this many sheets wide (web, phone): single stickers share theirs with the next sets (2006 Otros)
+const SET_ROW_MIN = [2.2, 0.8];
+
 function setFigure(ph, alt, prefix = "", vars = "") {
   const long  = longSetName(ph.name);
   const named = `${long}${ph.dot ? ` (${DOT_NAME[ph.dot]})` : ""}`;
@@ -1221,6 +1261,7 @@ function showGallery(year, initialTab) {
   document.getElementById("photo-wall").hidden   = true;
   document.getElementById("gallery-view").hidden = false;
   document.getElementById("gallery-back").hidden = false;
+  renderShowAll();
   updateGalleryStats(year);
 }
 
@@ -1232,7 +1273,7 @@ function hideGallery() {
   document.getElementById("gallery-nav").hidden  = true;
   document.getElementById("view-tabs").hidden    = false;
   renderSubTabs();
-  renderTabCount(currentFilter, currentSubFilter);
+  renderTabCount(currentFilter, listState());
   document.getElementById("albums-grid").hidden  = false;
   const titleEl2 = document.querySelector(".inv-title");
   titleEl2.classList.remove("is-gallery");
@@ -1359,6 +1400,9 @@ const matchesFilter = (album, key) => !!setForFilter(album, key);
 let currentFilter    = null; // null = Todo (source of truth)
 let currentSubFilter = null; // coming | pending | complete | fotos | null
 
+// The state a Tracker or player list shows: its subtab's, or only what is in hand while the rest is hidden
+const listState = () => currentFilter === null || showAll || currentSubFilter === PHOTOS ? currentSubFilter : "complete";
+
 // Not a state: the subtab that shows a player's photos instead of the checklist
 const PHOTOS = "fotos";
 const SUB_TABS = [
@@ -1398,13 +1442,43 @@ function renderSubTabs() {
     ? PLAYER_SUB_ORDER.map(st => SUB_TABS.find(t => t.state === st))
     : SUB_TABS;
   // "All" (state null) is always present; then only the states that exist
-  const tabs = order.filter(t => t.state === null || avail.has(t.state));
-  nav.hidden = avail.size === 0 && currentFilter !== null;
+  let tabs = order.filter(t => t.state === null || avail.has(t.state));
+  // While Falta and De camino are hidden a list is only what is in hand: Tengo, beside a player's Galería
+  const mine = !showAll && currentFilter !== null;
+  if (mine) tabs = tabs.filter(t => t.state === null || t.state === PHOTOS).map(t => t.state === null ? { ...t, label: "Tengo" } : t);
+  nav.hidden = (avail.size === 0 && currentFilter !== null) || (mine && tabs.length < 2);
   nav.innerHTML = tabs.map(t => {
     const active = t.state === currentSubFilter;
     return `<button class="view-tab sub-tab${active ? " is-active" : ""}" data-state="${t.state ?? ""}" type="button" aria-pressed="${active}">${t.label}</button>`;
   }).join("");
+  renderShowAll();
 }
+
+// The bar's end: search on every top-level view; the eye on Tracker, a player's tab and a 1970-82 year (where something can be missing)
+function renderShowAll() {
+  const btn  = document.getElementById("show-all");
+  const year = !document.getElementById("gallery-view").hidden && ALBUMS.find(a => a.year === currentGalleryYear);
+  document.getElementById("search-box").hidden = !!year;
+  btn.hidden = year ? !isGridSet(year.postales) : currentFilter === null;
+  btn.setAttribute("aria-pressed", String(showAll));
+  document.documentElement.classList.toggle("show-missing", showAll);
+  btn.title = showAll ? "Ocultar lo que falta" : "Mostrar lo que falta";
+}
+
+document.getElementById("show-all").addEventListener("click", () => {
+  showAll = !showAll;
+  try { localStorage.setItem(SHOW_ALL_KEY, showAll ? "1" : "0"); } catch {}
+  // Hiding them again goes back to the list, and to the whole checklist
+  if (!showAll) {
+    if (currentFilter !== null && currentSubFilter !== PHOTOS) currentSubFilter = null;
+    gridFilter = null;
+  }
+  if (document.getElementById("gallery-view").hidden) {
+    renderSubTabs();
+    renderGrid(currentFilter);
+  } else showGallery(currentGalleryYear, currentGalleryTab);
+  setAddress(viewRoute(), "replace");
+});
 
 function renderTabs() {
   const tabBtn = t => {
@@ -1650,6 +1724,7 @@ document.addEventListener("click", e => {
   const open = exp.classList.toggle("open");
   const btn = row.querySelector(".exp-toggle");
   if (btn) btn.setAttribute("aria-expanded", String(open));
+  if (open) fitLabels(exp);
 });
 
 // ── Title bar ──────────────────────────────────────────────────────────
@@ -1780,6 +1855,8 @@ function applyRoute(route) {
   if (album) {
     // The checklist filter the address names
     if (second === "postales" && isGridSet(album.postales)) gridFilter = Object.keys(GRID_SLUG).find(k => GRID_SLUG[k] === third) || null;
+    // An address with a checklist filter (/1982/postales/falta) opens with Falta and De camino shown
+    if (second === "postales" && gridFilter) showAll = true;
     // Older addresses: /2010/sets(/hojas) was the Sets tab, a singular /1990/sobre Sobres
     const TAB_ALIAS = { sobre: "sobres", album: "albumes" };
     const def = defaultSetSection(album);
@@ -1796,6 +1873,8 @@ function applyRoute(route) {
   const sub = second === "fotos" ? PHOTOS : key === null && second === "sets" ? "variantes"
     : Object.keys(SUB_SLUG).find(st => SUB_SLUG[st] === second) || null;
   currentFilter    = key;
+  // An address that names Tengo, Falta or De camino (/tracker/falta) opens with them shown
+  if (key !== null && ["complete", "pending", "coming"].includes(sub)) showAll = true;
   currentSubFilter = sub && subTabsFor(key).has(sub) ? sub : null;
   // The Galería section it names (/messi/galeria/hojas); a year there is in Postales
   if (key && currentSubFilter === PHOTOS) playerGallery = PLAYER_GALLERY.some(t => t.key === third) ? third : "postales";
