@@ -1473,6 +1473,11 @@ html:not(.show-missing) .grid-cell.is-confirmed {
     align-items: baseline;
   }
 
+  /* Phone: no version next to the title, so the title fits beside search and the eye */
+  .inv-version {
+    display: none;
+  }
+
   /* A title too long for the bar ends in "…" */
   #inv-title-text {
     min-width: 0;
@@ -1690,9 +1695,11 @@ html {
   cursor: pointer;
 }
 
-/* The bar's small title keeps clear of the field once stuck */
-.inv-title-row:has(.search-box:not([hidden])) .title-bar-text {
-  max-width: calc(100% - 330px);
+/* Web: the bar's small title keeps clear of the field once stuck */
+@media (min-width: 481px) {
+  .inv-title-row:has(.search-box:not([hidden])) .title-bar-text {
+    max-width: calc(100% - 330px);
+  }
 }
 
 /* The dropdown: a raised panel under the field, grouped like Spotlight */

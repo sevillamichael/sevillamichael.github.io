@@ -8,8 +8,9 @@
   const fold = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   // The hosts as the site names them, and as they're said in Spanish
   const HOST_ES = { Mexico: "México", "München": "Alemania Múnich Munich", France: "Francia", "Korea/Japan": "Corea Japón",
-    Germany: "Alemania", "South Africa": "Sudáfrica", Russia: "Rusia", Qatar: "Catar", USA: "Estados Unidos",
-    "World Cup 2026": "Estados Unidos México Canadá" };
+    Germany: "Alemania", "South Africa": "Sudáfrica", Russia: "Rusia", Qatar: "Catar", USA: "Estados Unidos" };
+  // 2026's name has no country: its hosts find the World Cup itself, not every álbum and sobre of it
+  const COHOSTS = { "World Cup 2026": "Estados Unidos México Canadá" };
   // Each group's name, and its singular for a lone result
   // The World Cup, then its page's tabs in order (Álbumes, Sobres, its own Sets, Variantes, Hojas, Otros), then players and stickers
   const GROUPS = [["year", "Mundiales", "Mundial"], ["album", "Álbumes", "Álbum"], ["sobre", "Sobres", "Sobre"],
@@ -71,7 +72,8 @@
     const add = e => {
       e.titleF = fold(e.title);
       e.words = e.titleF.split(/[^a-z0-9]+/).filter(Boolean);
-      e.hay = fold(`${e.title} ${e.context || ""}`);
+      // Hidden words (year, host, dot colour) match only from a word's start: "mesi" shouldn't hit "Carmesí"
+      e.hay = fold(e.context || "").split(/[^a-z0-9]+/).filter(Boolean);
       e.order = order.get(e.year) ?? 99;
       out.push(e);
     };
@@ -80,7 +82,7 @@
       const lists = IMAGE_LISTS[y] || { albumPaths: [], sobrePaths: [] };
       const tabs = galleryTabsFor(album, imageCounts[y] || lists);
       if (tabs.length) add({ group: "year", title: albumTitle(album), sub: tabs.map(t => t.label).join(" · "),
-        context: `${y} ${HOST_ES[album.host] || ""} mundial`, state: "complete", thumb: logo, shape: "logo", year: y,
+        context: `${y} ${HOST_ES[album.host] || COHOSTS[album.host] || ""} mundial`, state: "complete", thumb: logo, shape: "logo", year: y,
         go: () => openYear(y, null) });
 
       // Álbumes and Sobres, each named by its version ("Europa", "Horizontal") under its World Cup; the group says which
@@ -126,14 +128,15 @@
           const photo = i => st === "complete" && own ? { src: at(i).src, route: `galeria/${tab}` } : null;
           const go = st !== "complete" || section === POSTALES ? () => openCard("postales", y) : () => openSet(y, tab, name);
           const flag = st === "complete" && !own ? " · Falta escanear" : "";
-          add({ group: section === POSTALES ? "set" : tab, title: name, sub: `${yn}${flag}`, state: st, year: y,
+          const key = `${y}|${tab}|${name}`;
+          add({ group: section === POSTALES ? "set" : tab, key, title: name, sub: `${yn}${flag}`, state: st, year: y,
             context: `${y} ${section} ${longSetName(name)}`, thumb: at(0).thumb, shape: own ? "front" : "logo", photo: photo(0), go });
           // Each sticker in its list, on the sheet it's on when the set has several
           const lines = (n.sub || []).filter(Boolean);
           const per = Math.ceil(lines.length / pages);
           lines.forEach((line, i) => {
             const page = Math.min(pages - 1, Math.floor(i / per));
-            add({ group: "postal", title: line, sub: `${name} · ${yn}`, state: st, year: y,
+            add({ group: "postal", of: key, page, title: line, sub: `${name} · ${yn}`, state: st, year: y,
               context: `${y} ${section} ${name} ${longSetName(name)}`, thumb: at(page).thumb, shape: own ? "front" : "logo", photo: photo(page), go });
           });
         };
@@ -166,25 +169,75 @@
   }
 
   // ── Matching ──
-  // Every word must be found; a whole word in the name counts most, then its start, then anywhere in it, then the context.
+  // Every word must be found; a whole word in the name counts most, then its start, then inside it (numbers only), then the context.
   // A sticker needs one word in its own name ("yamal botella" finds Yamal's Botella stickers; "botella" alone, just the sets)
   function match(q) {
     const tokens = fold(q).split(/\s+/).filter(Boolean);
-    const found = [];
-    for (const e of index) {
-      if (!showAll && e.state !== "complete") continue;
-      let score = 0, named = false;
-      for (const t of tokens) {
-        const s = e.words.includes(t) ? 4 : e.words.some(w => w.startsWith(t)) ? 3 : e.titleF.includes(t) ? 2 : e.hay.includes(t) ? 1 : 0;
-        if (!s) { score = -1; break; }
-        score += s;
-        named = named || s > 1;
+    const run = loose => {
+      const found = [];
+      for (const e of index) {
+        if (!showAll && e.state !== "complete") continue;
+        let score = 0, named = false;
+        for (const t of tokens) {
+          const s = e.words.includes(t) ? 4 : e.words.some(w => w.startsWith(t)) ? 3 : /\d/.test(t) && e.titleF.includes(t) ? 2 : e.hay.some(w => w.startsWith(t)) ? 1
+            : loose && typo(t) ? (e.words.some(w => near(t, w)) || glued(e.words, t) ? 2 : e.hay.some(w => near(t, w)) || glued(e.hay, t) ? 1 : 0) : 0;
+          if (!s) { score = -1; break; }
+          score += s;
+          named = named || s > 1;
+        }
+        if (score > 0 && (named || e.group !== "postal")) found.push({ e, score });
       }
-      if (score > 0 && (named || e.group !== "postal")) found.push({ e, score });
+      // Each group in World Cup order, oldest first (the site's own order within a year)
+      return found.sort((a, b) => a.e.order - b.e.order);
+    };
+    // Nothing found as typed: try again forgiving a typo ("mesi" finds Messi) or missing spaces ("cocacola")
+    const exact = run(false);
+    return { tokens, found: onePerPlace(exact.length ? exact : run(true)) };
+  }
+
+  // One row per place: stickers whose set or sheet is listed go; stickers on the same sheet become one row
+  function onePerPlace(found) {
+    const listed = new Set(found.map(r => r.e.key).filter(Boolean)), out = [], bySheet = new Map();
+    for (const r of found) {
+      if (!r.e.of) { out.push(r); continue; }
+      if (listed.has(r.e.of)) continue;
+      const k = `${r.e.of}|${r.e.page}`;
+      if (bySheet.has(k)) { bySheet.get(k).lines.push(r.e); continue; }
+      const row = { ...r, lines: [r.e] };
+      bySheet.set(k, row); out.push(row);
     }
-    // Each group in World Cup order, oldest first (the site's own order within a year)
-    found.sort((a, b) => a.e.order - b.e.order);
-    return { tokens, found };
+    return out.map(r => r.lines && r.lines.length > 1 ? { ...r, e: joined(r.lines) } : r);
+  }
+  // Their shared name ("Miroslav Klose" for 1/4 to 4/4), else each name, and how many
+  function joined(lines) {
+    const ws = lines.map(l => l.title.split(" "));
+    let n = 0;
+    while (ws.every(w => n < w.length - 1 && w[n] === ws[0][n])) n++;
+    const title = n ? ws[0].slice(0, n).join(" ") : lines.map(l => l.title).join(" · ");
+    return { ...lines[0], title, sub: `${lines[0].sub} · ${lines.length} postales` };
+  }
+
+  // Typos are forgiven in words of 4+ letters (not numbers): one slip, two from 8 letters, also in a word's start
+  const typo = t => t.length >= 4 && !/\d/.test(t);
+  function near(t, w) {
+    const k = t.length >= 8 ? 2 : 1;
+    return edits(t, w, k) <= k || (t.length >= 5 && w.length > t.length && edits(t, w.slice(0, t.length), k) <= k);
+  }
+  // Words typed together, from a word's start: "cocacola" is "coca cola"
+  const glued = (ws, t) => ws.some((_, i) => { let s = ""; for (let j = i; j < ws.length && s.length < t.length; j++) s += ws[j]; return s.startsWith(t); });
+  // Letters added, dropped, changed or swapped with the next one, each counting one
+  function edits(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let before = [], prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], before[j - 2] + 1);
+      }
+      before = prev; prev = cur;
+    }
+    return prev[b.length];
   }
 
   // ── Drawing ──
@@ -194,7 +247,12 @@
     const f = fold(title);
     if (f.length !== title.length) return esc(title);
     const on = new Array(title.length).fill(false);
-    tokens.forEach(t => { let i = f.indexOf(t); while (t && i >= 0) { on.fill(true, i, i + t.length); i = f.indexOf(t, i + t.length); } });
+    tokens.forEach(t => {
+      let i = f.indexOf(t);
+      // A word found despite a typo is marked whole
+      if (i < 0 && typo(t)) for (const m of f.matchAll(/[a-z0-9]+/g)) if (near(t, m[0])) on.fill(true, m.index, m.index + m[0].length);
+      while (t && i >= 0) { on.fill(true, i, i + t.length); i = f.indexOf(t, i + t.length); }
+    });
     let html = "", open = false;
     [...title].forEach((ch, i) => {
       if (on[i] !== open) { html += on[i] ? "<mark>" : "</mark>"; open = on[i]; }
