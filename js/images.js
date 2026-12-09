@@ -214,6 +214,10 @@ const GRID_PREVIEWS = {
 const SET_PREVIEWS = {
   "Hojas_1998_Iran.jpg": [[1.085, 1.170]],
   "Hojas_2006_Actualizacion.jpg": [[0.934, 0.681]],
+  "Otros_2006_121_EdgarBarreto.jpg": [[0.221, 0.292]],
+  "Otros_2006_379_EscudoBrasil.jpg": [[0.226, 0.292]],
+  "Otros_2006_FilippoInzaghi.jpg": [[0.222, 0.371]],
+  "Otros_2006_JensLehmann.jpg": [[0.225, 0.371]],
   "CocaCola_2010_Alemania.jpg": [[0.452, 0.596]],
   "CocaCola_2010_Latam.jpg": [[0.919, 0.597]],
   "CocaCola_2010_SinNumero.jpg": [[0.925, 1.205], [0.925, 1.205], [0.925, 1.205], [0.925, 0.901]],
@@ -253,6 +257,7 @@ const SET_PREVIEWS = {
   "Otros_2026_Tarjetas_HostCities.jpg": [[0.874, 1.205]],
   "Otros_2026_Extras_MadeInBrazil.jpg": [[0.920, 1.205], [0.920, 1.205], [0.920, 1.205], [0.920, 1.205], [0.920, 1.205]],
   "Otros_2026_Extras_Prizm.jpg": [[0.918, 1.205], [0.918, 0.293]],
+  "CocaCola_2026_Latam_Botella_Brasil.jpg": [[0.846, 1.205]],
   "CocaCola_2026_Latam_Botella_Mexico.jpg": [[0.911, 1.205]],
   "CocaCola_2026_Latam_Numerada.jpg": [[0.909, 1.205]],
   "CocaCola_2026_USA_Botella.jpg": [[0.860, 0.901]],

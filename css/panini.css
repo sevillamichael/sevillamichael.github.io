@@ -741,6 +741,21 @@ html {
 /* The ✈️ is wider than the column, so it overhangs to keep its row the same size */
 .ledger .count-val.is-coming::after { width: 14px; margin: 0 -3.5px 0 2px; }
 
+/* While Falta and De camino are hidden everything listed is in hand: no ✓, no green, no column kept for the marks */
+html:not(.show-missing) .ledger .count-val::after,
+html:not(.show-missing) .count-val.is-confirmed::after,
+html:not(.show-missing) .chip.is-confirmed::after,
+html:not(.show-missing) .grid-cell.is-confirmed::after,
+html:not(.show-missing) .is-confirmed .sr-only {
+  display: none;
+}
+
+html:not(.show-missing) .chip.is-confirmed,
+html:not(.show-missing) .grid-cell.is-confirmed {
+  background: none;
+  border-color: var(--border);
+}
+
 /* A set with no status recorded yet */
 .count-val.is-unknown {
   color: var(--subtle);
@@ -814,6 +829,36 @@ html {
   .gallery-nav-btn:hover:not(:disabled) {
     background: var(--surface-strong);
   }
+}
+
+/* Search and the eye share the bar's end (the year arrows follow on a year page) */
+.title-tools {
+  flex: none;
+  display: flex;
+  margin: 0 -13px 0 auto;
+}
+
+.title-tools:has(+ .gallery-nav:not([hidden])) {
+  margin-right: 0;
+}
+
+.title-tools + .gallery-nav {
+  margin-left: 0;
+}
+
+/* The eye: quiet grey and crossed out while Falta and De camino are hidden; white on a backing once they show */
+.show-all-btn {
+  color: var(--subtle);
+}
+
+.show-all-btn[aria-pressed="true"] {
+  color: var(--heading);
+  background: var(--surface-strong);
+}
+
+.show-all-btn[aria-pressed="false"] .eye-open,
+.show-all-btn[aria-pressed="true"] .eye-shut {
+  display: none;
 }
 
 /* At the first or last year, dimmed as iOS dims a bar button it can't use */
@@ -1018,6 +1063,17 @@ html {
 
 .flat-rows > .gallery-figure > :last-child {
   margin-block: auto;
+}
+
+/* Set rows (Galería and a year's Sets): photos start at the top of the row, under their names */
+.top-rows .flat-rows > .gallery-figure > :last-child {
+  margin-block: 0 auto;
+}
+
+/* A shrunk name keeps the full line, so every photo in a row starts at the same height */
+.top-rows .gallery-label {
+  height: 16px;
+  line-height: 16px;
 }
 
 .flat-rows > .gallery-figure {
@@ -1556,5 +1612,354 @@ html {
 
   .exp-toggle svg {
     transition: none;
+  }
+}
+
+/* ── Search ─────────────────────────────────────────────────────────────── */
+/* Web: a field in the bar, results in a dropdown under it; the page stays as it is */
+.search-box {
+  --search-clear-x: var(--surface-strong);
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-right: 6px;
+}
+
+.search-btn,
+.search-cancel {
+  display: none;
+}
+
+.search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 240px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--surface-strong);
+}
+
+.search-glass {
+  position: absolute;
+  left: 9px;
+  color: var(--subtle);
+  pointer-events: none;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 30px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--heading);
+  font: 400 15px/20px var(--font);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search-input::placeholder {
+  color: var(--subtle);
+}
+
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+.search-input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.search-clear {
+  position: absolute;
+  right: 0;
+  width: 30px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--subtle);
+  cursor: pointer;
+}
+
+/* The bar's small title keeps clear of the field once stuck */
+.inv-title-row:has(.search-box:not([hidden])) .title-bar-text {
+  max-width: calc(100% - 330px);
+}
+
+/* The dropdown: a raised panel under the field, grouped like Spotlight */
+.search-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1;
+  width: min(440px, calc(100vw - 40px));
+  max-height: min(70vh, 600px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 0.5px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  animation: search-pop 0.14s ease-out;
+}
+
+@keyframes search-pop {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-pop { animation: none; }
+}
+
+.search-group + .search-group {
+  margin-top: 6px;
+}
+
+.search-group-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 6px 8px 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.search-count {
+  color: var(--subtle);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.search-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.search-row:focus-visible,
+.search-more:focus-visible,
+.search-clear:focus-visible,
+.search-cancel:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+@media (hover: hover) {
+  .search-row:hover,
+  .search-more:hover {
+    background: var(--surface-strong);
+  }
+}
+
+.search-row:active,
+.search-more:active {
+  background: var(--surface-strong);
+  transition: none;
+}
+
+.search-thumb {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: var(--surface-strong);
+  overflow: hidden;
+}
+
+.search-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* A sticker or album shown front and back: the front, filling the square */
+.search-thumb.is-pair img,
+.search-thumb.is-item img {
+  object-fit: cover;
+  object-position: 8% 50%;
+}
+
+.search-thumb.is-logo img {
+  padding: 5px;
+}
+
+.search-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.search-title,
+.search-sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-title {
+  color: var(--heading);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.search-title mark {
+  background: none;
+  color: inherit;
+  font-weight: 700;
+}
+
+.search-sub {
+  color: var(--subtle);
+  font-size: 12px;
+}
+
+.search-state {
+  margin-left: 6px;
+  font-weight: 600;
+}
+
+.search-state.is-pending { color: #f87171; }
+.search-state.is-coming  { color: #60a5fa; }
+
+.search-more {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: 500 13px/18px var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+
+.search-empty {
+  padding: 18px 10px;
+  text-align: center;
+}
+
+.search-empty-title {
+  margin: 0;
+  color: var(--heading);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.search-hint {
+  margin: 4px 0 0;
+  color: var(--subtle);
+  font-size: 13px;
+}
+
+/* Phone: the magnifier; tapped, the field and Cancelar take over the bar and the list drops down the screen's width */
+@media (max-width: 480px) {
+  .search-box {
+    position: static;
+    margin-right: 0;
+  }
+
+  .search-btn {
+    display: flex;
+  }
+
+  .search-field {
+    display: none;
+  }
+
+  .search-box.is-open {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    gap: 12px;
+    background: var(--bg);
+  }
+
+  .search-box.is-open .search-btn {
+    display: none;
+  }
+
+  .search-box.is-open .search-field {
+    display: flex;
+    flex: 1;
+    width: auto;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .search-box.is-open .search-cancel {
+    display: block;
+    flex: none;
+    min-height: 44px;
+    padding: 0 2px;
+    border: 0;
+    background: none;
+    color: var(--heading);
+    font: 400 17px/22px var(--font);
+    cursor: pointer;
+  }
+
+  /* 17px so iOS doesn't zoom in on the field */
+  .search-input {
+    font-size: 17px;
+    line-height: 22px;
+  }
+
+  .search-pop {
+    top: 100%;
+    right: -16px;
+    left: -16px;
+    width: auto;
+    max-height: calc(100dvh - 72px);
+    border-width: 0 0 0.5px;
+    border-radius: 0 0 14px 14px;
+  }
+
+  .search-row {
+    min-height: 56px;
+  }
+
+  .search-thumb {
+    width: 44px;
+    height: 44px;
+  }
+
+  .search-title {
+    font-size: 16px;
+  }
+
+  .search-sub {
+    font-size: 13px;
   }
 }
