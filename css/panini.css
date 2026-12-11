@@ -11,7 +11,6 @@
   --focus-ring: #f5f7fa;
   --shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
   --section-gap: 32px;
-  --content-gap: 16px;
 }
 
 *,
@@ -31,8 +30,7 @@ body {
   min-width: 320px;
   background: var(--bg);
   color: var(--text);
-  font: 400 16px/1.6 "Fira Sans", sans-serif;
-  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+  font: 400 16px/1.6 var(--font);
 }
 
 img {
@@ -40,17 +38,6 @@ img {
   max-width: 100%;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-  font-weight: 600;
-}
-
-a:hover {
-  text-decoration: underline;
-}
-
-a:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
@@ -62,7 +49,6 @@ ul {
 }
 
 .page {
-  width: min(1120px, calc(100% - 64px));
   margin: 0 auto;
   padding: var(--section-gap) 0;
 }
@@ -80,6 +66,10 @@ ul {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+  /* The found ring only fades, so it keeps its time */
+  .is-found {
+    animation-duration: 1.6s !important;
+  }
   html {
     scroll-behavior: auto;
   }
@@ -88,7 +78,6 @@ ul {
 @media (max-width: 767px) {
   :root {
     --section-gap: 24px;
-    --content-gap: 14px;
   }
 
   .page {
@@ -106,10 +95,6 @@ ul {
   --separator: rgba(84, 84, 88, 0.65);
   --segment-track: rgba(118, 118, 128, 0.24);
   --segment-on: #aeaeb2;
-}
-
-body {
-  font-family: var(--font);
 }
 
 /* Screen-reader-only text (names each state, since colour and icons aren't read out) */
@@ -440,7 +425,7 @@ html {
 
 .sticker-row {
   display: grid;
-  grid-template-columns: 150px 1fr;
+  grid-template-columns: 180px 1fr;
   gap: 14px;
   align-items: start;
 }
@@ -451,6 +436,7 @@ html {
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  white-space: nowrap;
   padding-top: 5px;
 }
 
@@ -479,58 +465,13 @@ html {
 
 .chip::after { font-weight: 800; margin-left: 1px; }
 .chip.is-confirmed { background: rgba(74, 222, 128, 0.14); border-color: rgba(74, 222, 128, 0.45); }
-.chip.is-confirmed::after { content: "✓"; color: #4ade80; }
+.chip.is-confirmed::after { content: "✓"; content: "✓" / ""; color: #4ade80; }
 .chip.is-pending   { background: rgba(248, 113, 113, 0.1); }
-.chip.is-pending::after { content: "✗"; color: #f87171; }
+.chip.is-pending::after { content: "✗"; content: "✗" / ""; color: #f87171; }
 .chip.is-coming    { background: rgba(96, 165, 250, 0.14); border-color: rgba(96, 165, 250, 0.45); }
-.chip.is-coming::after { content: "✈️"; }
-
-/* Numbered grid (years without a named checklist yet) */
-.sticker-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
-  gap: 6px;
-}
-
-.grid-cell {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 6px 2px 4px;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--heading);
-  font-variant-numeric: tabular-nums;
-}
-
-.grid-cell::after {
-  display: block;
-  margin-top: 1px;
-  font-size: 10px;
-  font-weight: 800;
-}
-
-.grid-cell.is-confirmed {
-  background: rgba(74, 222, 128, 0.14);
-  border-color: rgba(74, 222, 128, 0.45);
-}
-.grid-cell.is-confirmed::after { content: "✓"; color: #4ade80; }
-
-.grid-cell.is-pending {
-  background: rgba(248, 113, 113, 0.1);
-}
-.grid-cell.is-pending::after { content: "✗"; color: #f87171; }
-
-.grid-cell.is-coming {
-  background: rgba(96, 165, 250, 0.14);
-  border-color: rgba(96, 165, 250, 0.45);
-}
-.grid-cell.is-coming::after { content: "✈️"; }
+.chip.is-coming::after { content: "✈️"; content: "✈️" / ""; }
 
 @media (max-width: 480px) {
-  .sticker-grid {
-    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
-  }
   /* Category label stacks above its chips on narrow screens */
   .sticker-row {
     grid-template-columns: 1fr;
@@ -543,7 +484,6 @@ html {
 
 /* ── Per-year gallery tabs and set panel ────────────────────────────────── */
 
-/* 18px above (header 8px + 10px) and 18px below (6px + section 12px) */
 /* The year's tabs */
 .gallery-tabs-row {
   display: flex;
@@ -582,16 +522,9 @@ html {
   outline-offset: -2px;
 }
 
-.album-card.is-empty {
-  opacity: 0.4;
-  cursor: default;
-  pointer-events: none;
-}
-
 /* Logo area — covers everything above the divider; the only click target */
 .card-logo {
   flex: 0 0 170px;
-  height: 170px;
   position: relative;
   overflow: hidden;
   border-radius: 12px 12px 0 0;
@@ -683,7 +616,7 @@ html {
 /* 2010's Swiss fronts, framed in yellow where the others are cream (Messi's and Ronaldo's) */
 .color-dot.dot-amarilla { background: #fdd749; border-color: #fdd749; }
 /* 2018 Gold Edition frame (paler than the Extras' Oro) */
-.color-dot.dot-dorada  { background: linear-gradient(135deg, #ded082, #c7b468); border-color: transparent; }
+.color-dot.dot-dorada  { background: linear-gradient(135deg, #ded082, #c7b468) }
 
 /* Black vanishes on the dark background without a ring */
 .color-dot.dot-negra  { background: #000; border-color: var(--subtle); }
@@ -695,9 +628,9 @@ html {
 /* Extras tiers, measured from the 2022 and 2026 fronts; metals drawn as a gradient */
 .color-dot.dot-carmesi  { background: #9c2130; border-color: #9c2130; }
 .color-dot.dot-lila     { background: #b97fb6; border-color: #b97fb6; }
-.color-dot.dot-bronce   { background: linear-gradient(135deg, #b29175, #946a48); border-color: transparent; }
-.color-dot.dot-plateada { background: linear-gradient(135deg, #989d96, #848982); border-color: transparent; }
-.color-dot.dot-oro      { background: linear-gradient(135deg, #c6ae6a, #ad9653); border-color: transparent; }
+.color-dot.dot-bronce   { background: linear-gradient(135deg, #b29175, #946a48) }
+.color-dot.dot-plateada { background: linear-gradient(135deg, #989d96, #848982) }
+.color-dot.dot-oro      { background: linear-gradient(135deg, #c6ae6a, #ad9653) }
 
 .count-val {
   font-size: 13px;
@@ -719,7 +652,7 @@ html {
 
 .count-val.is-confirmed::after {
   content: "✓";
-  margin-left: 4px;
+  content: "✓" / "";
   color: #4ade80;
   font-size: 11px;
   font-weight: 800;
@@ -727,7 +660,7 @@ html {
 
 .count-val.is-pending::after {
   content: "✗";
-  margin-left: 4px;
+  content: "✗" / "";
   color: #f87171;
   font-size: 11px;
   font-weight: 800;
@@ -735,7 +668,7 @@ html {
 
 .count-val.is-coming::after {
   content: "✈️";
-  margin-left: 4px;
+  content: "✈️" / "";
   font-size: 11px;
 }
 /* The ✈️ is wider than the column, so it overhangs to keep its row the same size */
@@ -745,13 +678,11 @@ html {
 html:not(.show-missing) .ledger .count-val::after,
 html:not(.show-missing) .count-val.is-confirmed::after,
 html:not(.show-missing) .chip.is-confirmed::after,
-html:not(.show-missing) .grid-cell.is-confirmed::after,
 html:not(.show-missing) .is-confirmed .sr-only {
   display: none;
 }
 
-html:not(.show-missing) .chip.is-confirmed,
-html:not(.show-missing) .grid-cell.is-confirmed {
+html:not(.show-missing) .chip.is-confirmed {
   background: none;
   border-color: var(--border);
 }
@@ -1093,7 +1024,6 @@ html:not(.show-missing) .grid-cell.is-confirmed {
   position: relative;
   width: 0;
   min-width: 100%;
-  margin: 0 0 6px;
   min-height: 1.3em;
   white-space: nowrap;
   overflow: hidden;
@@ -1156,7 +1086,7 @@ html:not(.show-missing) .grid-cell.is-confirmed {
   border-radius: 12px;
 }
 
-/* ── Player photo wall (the Fotos subtab) ──────────────────────────────── */
+/* ── Player photo wall (the Galería subtab) ─────────────────────────────── */
 
 /* A player's photos, 4 per row (2 on phones), 14px under the subtabs */
 .photo-wall {
@@ -1430,6 +1360,10 @@ html:not(.show-missing) .grid-cell.is-confirmed {
   .to-top {
     display: flex;
   }
+  /* The list covers the page, so no to-top over it */
+  body:has(#search-results:not([hidden])) .to-top {
+    visibility: hidden;
+  }
 
   .sticker-sheets {
     grid-template-columns: minmax(0, 1fr);
@@ -1493,7 +1427,6 @@ html:not(.show-missing) .grid-cell.is-confirmed {
 
   .card-logo {
     flex: 0 0 140px;
-    height: 140px;
   }
 
   .gallery-img {
@@ -1913,6 +1846,11 @@ html {
     background: var(--bg);
   }
 
+  /* The open field covers the eye: take it out of Tab and VoiceOver too */
+  .search-box.is-open ~ .show-all-btn {
+    visibility: hidden;
+  }
+
   .search-box.is-open .search-btn {
     display: none;
   }
@@ -1948,7 +1886,7 @@ html {
     right: -16px;
     left: -16px;
     width: auto;
-    max-height: calc(100dvh - 72px);
+    max-height: calc(100dvh - 84px);
     border-width: 0 0 0.5px;
     border-radius: 0 0 14px 14px;
   }

@@ -224,10 +224,13 @@ const SET_PREVIEWS = {
   "CocaCola_2010_TrophyTour.jpg": [[0.292, 0.222]],
   "Otros_2010_TournamentTracker.jpg": [[0.887, 1.205], [0.887, 0.597]],
   "Variantes_2010_Brasil.jpg": [[0.596, 0.492]],
+  "Hojas_2010_Actualizacion_VersionDe4.jpg": [[0.765, 1.181], [0.765, 1.181], [0.765, 1.181], [0.765, 1.181], [0.765, 1.181]],
   "Hojas_2010_Actualizacion_VersionDe8.jpg": [[0.754, 1.181], [0.754, 1.181], [0.754, 1.181], [0.754, 1.181], [0.754, 1.181]],
   "Hojas_2010_UK.jpg": [[0.937, 1.372]],
   "CocaCola_2014_Europa.jpg": [[0.452, 0.901]],
   "CocaCola_2014_Mexico.jpg": [[0.891, 0.597]],
+  "Variantes_2026_Espana_BIS.jpg": [[0.526, 0.294]],
+  "Variantes_2014_USA.jpg": [[0.683, 0.292]],
   "Variantes_2014_Brasil.jpg": [[0.923, 0.901]],
   "Variantes_2014_Ecuador.jpg": [[0.924, 0.901]],
   "Otros_2014_Colombia.jpg": [[0.222, 0.292]],
@@ -268,6 +271,10 @@ const SET_PREVIEWS = {
   "Hojas_2026_USA.jpg": [[0.822, 1.218]],
   "Hojas_2026_Actualizacion_Internacional.jpg": [[0.883, 1.463], [0.883, 1.463], [0.883, 1.463], [0.883, 1.463], [0.883, 1.463], [0.883, 1.463]],
   "Hojas_2026_Costco.jpg": [[0.881, 0.585], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181], [0.881, 1.181]],
+  "CocaCola_2026_Europa_Botella.jpg": [[0.800, 0.901]],
+  "CocaCola_2026_Europa_Numerada.jpg": [[0.868, 0.901]],
+  "CocaCola_2026_Europa_Mini.jpg": [[0.918, 0.901]],
+  "Hojas_2026_Winner.jpg": [[1.196, 0.725], [1.196, 0.725], [1.196, 0.725]],
   // A player's sheets (assets/players/<id>/hojas/fronts/)
   "Ronaldo_2006_Hoja.jpg": [[0.937, 0.680]],
   "Messi_2010_Hoja.jpg": [[0.665, 0.585]],
@@ -277,10 +284,6 @@ const SET_PREVIEWS = {
   "Messi_2010_Album.jpg": [[1.014, 1.183]],
   "Ronaldo_2010_Album.jpg": [[1.014, 1.183]],
   "Messi_2014_Album.jpg": [[0.986, 1.169]],
-  "CocaCola_2026_Europa_Botella.jpg": [[0.800, 0.901]],
-  "CocaCola_2026_Europa_Numerada.jpg": [[0.868, 0.901]],
-  "CocaCola_2026_Europa_Mini.jpg": [[0.918, 0.901]],
-  "Hojas_2026_Winner.jpg": [[1.196, 0.725], [1.196, 0.725], [1.196, 0.725]],
 };
 
 // File names have no accents (Espana): they come back here

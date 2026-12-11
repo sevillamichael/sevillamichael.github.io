@@ -61,12 +61,13 @@
   }
   // A 1970-82 checklist sticker, by its number
   function openChip(year, num) {
+    gridFilter = null; // a found sticker shows whatever its state
     openYear(year, "postales");
     light([...document.querySelectorAll("#gallery-set-panel .chip")].find(c => c.querySelector(".chip-n")?.textContent === String(num)));
   }
 
   // ── What can be found ──
-  let index = null;
+  let index = null, builtWith = null;
   function build() {
     const out = [];
     const add = e => {
@@ -151,7 +152,7 @@
           const name = [...path, n.caption || n.label].map(w => PHOTO_WORD[w] || w).join(" ");
           const st = setStatus(n).state, src = n.photo && `assets/players/${s.id}/${n.photo}`;
           add({ group: "player", title: `${s.label} ${name}`, sub: `${yn}${st === "complete" && !src ? " · Falta escanear" : ""}`,
-            context: `${y} postal ${n.dot && typeof DOT_NAME !== "undefined" ? DOT_NAME[n.dot] || "" : ""}`, state: st, year: y,
+            context: `${y} postal ${n.dot ? DOT_NAME[n.dot] || "" : ""}`, state: st, year: y,
             thumb: src ? `assets/players/${s.id}/previews/${n.photo}` : logo, shape: src ? "pair" : "logo",
             photo: st === "complete" && src ? { src, route: `${tabSlug(key)}/galeria` } : null,
             go: st !== "complete" ? () => openCard(key, y) : () => openPlayer(key, `${y} · ${name}`) });
@@ -169,10 +170,9 @@
   }
 
   // ── Matching ──
-  // Every word must be found; a whole word in the name counts most, then its start, then inside it (numbers only), then the context.
-  // A sticker needs one word in its own name ("yamal botella" finds Yamal's Botella stickers; "botella" alone, just the sets)
+  // Every word must match: whole word in the name first, then its start, then inside (numbers), then context; a sticker needs one in its own name
   function match(q) {
-    const tokens = fold(q).split(/\s+/).filter(Boolean);
+    const tokens = fold(q).split(/\s+/).flatMap(t => /\d\/\d/.test(t) ? [t] : t.split(/[^a-z0-9]+/)).filter(Boolean);
     const run = loose => {
       const found = [];
       for (const e of index) {
@@ -267,7 +267,8 @@
     clearBtn.hidden = !input.value;
     shown = [];
     if (!q) { status.textContent = ""; results.innerHTML = ""; return hide(); }
-    if (!index) index = build();
+    // Year rows list the tabs the eye allows, so rebuild when it toggles
+    if (!index || builtWith !== showAll) { index = build(); builtWith = showAll; }
     const { tokens, found } = match(q);
     if (!found.length) {
       results.innerHTML = `<div class="search-empty"><p class="search-empty-title">Sin resultados para “${esc(q)}”</p>
@@ -307,11 +308,9 @@
   const phone = () => matchMedia("(max-width: 480px)").matches;
   function show() {
     results.hidden = false;
-    input.setAttribute("aria-expanded", "true");
   }
   function hide() {
     results.hidden = true;
-    input.setAttribute("aria-expanded", "false");
   }
   // A phone opens the field over the bar, with Cancelar; the web's is always there
   function expand() {
@@ -327,7 +326,7 @@
   function finish(clear) {
     if (clear) { input.value = ""; expanded.clear(); render(); }
     hide();
-    if (phone()) { collapse(); if (clear) openBtn.focus(); }
+    if (phone()) { collapse(); openBtn.focus(); }
   }
   openBtn.addEventListener("click", expand);
   cancelBtn.addEventListener("click", () => finish(true));
