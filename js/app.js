@@ -56,21 +56,18 @@ function setStatus(s) {
   }
   // An entry that states its own status wins over its items (2014's complete Set with a coming promo)
   if (Array.isArray(s.items) && s.items.length && !hasOwnStatus(s)) {
-    const real = s.items;
     // When every item shares one state, the group shows it (all De camino reads ✈️, not ✗)
-    if (real.length) {
-      const states = new Set(real.map(it => setStatus(it).state));
-      if (states.size === 1) {
-        const only = [...states][0];
-        if (only === "complete") return { state: "complete", detail: "" };
-        if (only === "coming")   return { state: "coming",   detail: `${real.length}` };
-        if (only === "pending")  return { state: "pending",  detail: `${real.length}` };
-      }
+    const states = new Set(s.items.map(it => setStatus(it).state));
+    if (states.size === 1) {
+      const only = [...states][0];
+      if (only === "complete") return { state: "complete", detail: "" };
+      if (only === "coming")   return { state: "coming",   detail: `${s.items.length}` };
+      if (only === "pending")  return { state: "pending",  detail: `${s.items.length}` };
     }
-    const done = real.filter(it => setStatus(it).state === "complete").length;
-    return done === real.length
+    const done = s.items.filter(it => setStatus(it).state === "complete").length;
+    return done === s.items.length
       ? { state: "complete", detail: "" }
-      : { state: "pending",  detail: `${done}/${real.length}` };
+      : { state: "pending",  detail: `${done}/${s.items.length}` };
   }
   if (s.coming)             return { state: "coming",   detail: amountOf(s) };
   if (s.complete === true)  return { state: "complete", detail: amountOf(s) };
@@ -188,11 +185,11 @@ function expBlock(label, st, innerHtml, open, dot) {
 
 // Person names in reference lines shorten to an initial when they don't fit ("CC6 F. Valverde");
 // plain: true opts a list out, and these words mark a line as a thing, not a person
-const NOT_A_NAME = /^(badge|team|photo|emblem|escudo|flag|mascot|poster|champions|city|copa|mundial|cup)$/i;
+const NOT_A_NAME = /^(badge|team|photo|emblem|escudo|flag|mascot|poster|champions|city|copa|mundial|cup|we)$/i;
 // Surname particles are never shortened ("santa" keeps Santa Cruz whole)
 const NAME_PARTICLES = new Set(["van","von","de","del","della","di","da","dos","das",
                                 "du","la","le","el","den","der","bin","ibn","al","st.",
-                                "santa","vanden","vander","vande","ten","ter"]);
+                                "santa","vanden","vander","vande","ten","ter","lo","ben","abu","mac"]);
 // esc: makes text safe inside HTML; isCode: a leading code kept as is (CC6, No.10, 417, M6)
 const esc = t => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;")
                           .replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -204,10 +201,11 @@ function shortenPart(part) {
   while (i < words.length && isCode(words[i])) i++;
   const name = words.slice(i);
   if (name.length < 2 || name.some(w => NOT_A_NAME.test(w))) return part;
-  // every word up to the surname may become an initial
-  for (let j = i; j < words.length - 1; j++) {
+  // every word up to the surname may become an initial (a trailing Jr. or II stays with it)
+  const last = /^(jr\.?|junior|ii|iii)$/i.test(words.at(-1)) ? words.length - 2 : words.length - 1;
+  for (let j = i; j < last; j++) {
     const w = words[j];
-    if (NAME_PARTICLES.has(w.toLowerCase()) || /^\p{L}\.$/u.test(w)) continue;
+    if (!/\p{L}/u.test(w) || NAME_PARTICLES.has(w.toLowerCase()) || /^\p{L}\.$/u.test(w)) continue;
     words[j] = w[0] + ".";
   }
   return words.join(" ") + tail;
@@ -219,8 +217,8 @@ const textEm = str => {
   emCanvas.font = emFont ||= `400 12px ${getComputedStyle(document.body).fontFamily}`;
   return emCanvas.measureText(str).width / 12;
 };
-// Room for a reference line: the card is ~154px wide, each nesting level 6px less, 12px text
-const CARD_TEXT_PX = 154, PANEL_INDENT_PX = 6, LINE_FONT_PX = 12;
+// Room for a reference line: the card is ~162px wide, each nesting level 6px less, 12px text
+const CARD_TEXT_PX = 162, PANEL_INDENT_PX = 6, LINE_FONT_PX = 12;
 const lineFitsEm = depth => (CARD_TEXT_PX - depth * PANEL_INDENT_PX) / LINE_FONT_PX;
 // Shortens one name only if it doesn't fit its room
 const shortenName = (name, em) => {
@@ -230,7 +228,7 @@ const shortenName = (name, em) => {
 };
 const shortenLine = (line, depth = 3) => {
   if (textEm(line) <= lineFitsEm(depth)) return line;
-  const short = line.split(" / ").map(shortenPart).join(" / ");
+  const short = line.split(/( \/ | - )/).map((p, i) => i % 2 ? p : shortenPart(p)).join("");
   return short.length < line.length ? short : line;
 };
 // Places that don't fit use their usual short form (full name in the tooltip)
@@ -370,21 +368,17 @@ const postalesRows = (album, p) => [
 ];
 
 function setLedgerRows(album, key, state) {
-  const parts = [];
   const s = setForFilter(album, key);
-  if (s) {
-    let target = s;
-    if (key === "postales" && Array.isArray(s.items)) {
-      target = { ...s, items: postalesRows(album, s) };
-    } else if (Array.isArray(s.items) && s.items.length) {
-      // A player set: order its top-level rows the same way
-      target = { ...s, items: orderedItems(s.items) };
-    }
-    // Player sets are short, so they render fully expanded in every subtab
-    const rows = setRowsHtml(target, state, !!s.afterPostales);
-    if (rows) parts.push(rows);
+  if (!s) return "";
+  let target = s;
+  if (key === "postales" && Array.isArray(s.items)) {
+    target = { ...s, items: postalesRows(album, s) };
+  } else if (Array.isArray(s.items) && s.items.length) {
+    // A player set: order its top-level rows the same way
+    target = { ...s, items: orderedItems(s.items) };
   }
-  return parts.join("");
+  // Player sets are short, so they render fully expanded in every subtab
+  return setRowsHtml(target, state, !!s.afterPostales) || "";
 }
 
 const imageCounts = {};
@@ -396,7 +390,7 @@ const galleryImg = (src, alt, sizes) => {
   const size = GRID_PREVIEWS[src];
   const preview = size ? src.replace(/\/([^/]+)$/, "/previews/$1") : src;
   const set = size && sizes ? ` data-srcset="${preview} ${size[0]}w, ${src} ${Math.round(size[0] * ITEM_FULL_H / size[1])}w" sizes="${sizes}"` : "";
-  return `<img class="gallery-img" data-src="${preview}"${set}${size ? ` data-full="${src}" width="${size[0]}" height="${size[1]}"` : ""} alt="${alt}" loading="lazy" decoding="async" role="button" tabindex="0" />`;
+  return `<img class="gallery-img" data-src="${preview}"${set}${size ? ` data-full="${src}" width="${size[0]}" height="${size[1]}"` : ""} alt="${esc(alt)}" loading="lazy" decoding="async" role="button" tabindex="0" />`;
 };
 // A year page's Álbumes / Sobres photos get their address when their tab is shown
 const showSectionImages = section =>
@@ -479,7 +473,7 @@ function itemRows(paths, alt, caption = getVersionLabel, perRow = 4) {
   // The image itself is laid out bigger than its faces by this much
   const over = src => GRID_PREVIEWS[src] ? itemWidth(src) / (itemWidth(src) - 240) : 1;
   const img = (src, sizes) => GRID_PREVIEWS[src] ? cropped(galleryImg(src, altOf(src), sizes), itemWidth(src), 2160, 80) : galleryImg(src, altOf(src), sizes);
-  const figure = (src, phone, web, sizes = "") => `<figure class="gallery-figure" style="--a: ${shape(src)}${sizes}">${named ? `<figcaption class="gallery-label">${caption(src) || ""}</figcaption>` : ""}${img(src,
+  const figure = (src, phone, web, sizes = "") => `<figure class="gallery-figure" style="--a: ${shape(src)}${sizes}">${named ? `<figcaption class="gallery-label">${esc(caption(src) || "")}</figcaption>` : ""}${img(src,
     `(max-width: 480px) ${Math.ceil(100 * over(src) * phone)}vw, ${Math.ceil(1120 * over(src) * web)}px`)}</figure>`;
   return perRow === 4 ? rowsHtml(paths, shape, figure) : flatRowsHtml(paths, perRow, sobreWidths(shape), figure);
 }
@@ -524,7 +518,7 @@ function renderTabCount(filterKey, subState) {
     : `Total: ${n}`;
 }
 
-// ── Player photos (the Fotos subtab) ──────────────────────────────────
+// ── Player photos (the Galería subtab) ──────────────────────────────────
 // A player's photos in checklist order, captioned by their row ("ARG 20 Made in Italy")
 const PHOTO_WORD = { Extras: "Extra" };
 // withMissing: stickers in hand without a photo get a "Falta escanear" spot
@@ -697,7 +691,7 @@ function renderGrid(filterKey) {
   if (photos) showSectionImages(wall);
   if (photos) fitNames(wall);
   if (photos) return;
-  // On a player's Todo, Tengo, Falta and De camino each year's logo links to that year in Fotos
+  // On a player's Todo, Tengo, Falta and De camino each year's logo links to that year in Galería
   const photoYears = new Set(playerPhotos(filterKey).map(p => p.year));
   let albums = ALBUMS.filter(a => matchesFilter(a, filterKey));
   // Tracker lists a year only if its card has something in this subtab
@@ -731,6 +725,7 @@ function renderGrid(filterKey) {
       countsHtml = `<div class="card-counts ledger">${setLedgerRows(album, filterKey, subState)}</div>`;
     }
     return `<article class="album-card" data-year="${album.year}">
+      <h2 class="sr-only">${esc(cardLabel)}</h2>
       ${logoHtml}
       ${countsHtml}
     </article>`;
@@ -794,19 +789,14 @@ let currentSetSection  = null;
 let currentGridSet     = null;
 let gridFilter         = null; // null = all; else "is-confirmed" | "is-pending" | "is-coming"
 
-// Render the numbered sticker grid for currentGridSet, honoring gridFilter
+// Render the sticker checklist for currentGridSet, honoring gridFilter
 function renderStickerGrid() {
   const gset   = currentGridSet;
   const panel  = document.getElementById("gallery-set-panel");
-  const headEl = document.getElementById("gallery-set-label");
   const owned  = parseRanges(gset.owned);
   const coming = comingOf(gset);
   const tot    = gridTotal(gset);
   const stateOf = num => owned.has(num) ? "is-confirmed" : coming.has(num) ? "is-coming" : "is-pending";
-  // With Falta and De camino hidden it shows only the stickers in hand, without the filter
-  const filter = showAll ? gridFilter : "is-confirmed";
-  // The count sits under the filter, so the heading stays hidden
-  headEl.hidden = true;
 
   // Which states exist (for the filter buttons) and how many of each
   const present = new Set();
@@ -823,6 +813,8 @@ function renderStickerGrid() {
   ].filter(f => f.key === null || (present.has(f.key) && tally[f.key] < tot));
   // Never leave a filter active without a button to turn it off
   if (gridFilter && !FILTERS.some(f => f.key === gridFilter)) gridFilter = null;
+  // With Falta and De camino hidden it shows only the stickers in hand, without the filter
+  const filter = showAll ? gridFilter : "is-confirmed";
   // "Total: N", or "Total: n de N" for Tengo and Falta ("Total: n" while they're hidden)
   const count = !showAll ? `Total: ${tally["is-confirmed"]}`
     : !gridFilter ? `Total: ${tot}`
@@ -832,7 +824,7 @@ function renderStickerGrid() {
     `<button class="view-tab grid-filter-btn${f.key === gridFilter ? " is-active" : ""}" data-gf="${f.key ?? ""}" type="button" aria-pressed="${f.key === gridFilter}">${f.label}</button>`).join("");
 
   let n = 0;
-  let body;
+  let body = "";
   if (gset.groups) {
     const chip = (num, nm) => {
       const st = stateOf(num);
@@ -849,13 +841,6 @@ function renderStickerGrid() {
     body = `<div class="sticker-rows">${rows.filter(r => r.chips).map(r =>
       `<div class="sticker-row"><div class="sticker-cat">${esc(r.cat)}</div><div class="sticker-chips">${r.chips}</div></div>`
     ).join("")}</div>`;
-  } else {
-    let cells = "";
-    for (let i = 1; i <= tot; i++) {
-      const st = stateOf(i);
-      if (!filter || st === filter) cells += `<div class="grid-cell ${st}">${i}${srState(st)}</div>`;
-    }
-    body = `<div class="sticker-grid">${cells}</div>`;
   }
   panel.className = "";
   panel.innerHTML = (bar ? `<div class="grid-filter">${bar}</div>` : "") +
@@ -1007,9 +992,9 @@ function renderGalleryTabs(tabs) {
 }
 
 // A year page tab's count line, shown whatever the number, like every count on the site
-function showCountLine(el, n) {
+function showCountLine(el, n, name) {
   el.hidden = false;
-  el.textContent = `Total: ${n}`;
+  el.innerHTML = `<span class="sr-only">${name}, </span>Total: ${n}`;
 }
 
 function gridClass(n) {
@@ -1034,7 +1019,6 @@ function showGalleryTab(key) {
   document.getElementById("gallery-set-section").hidden = !isSet;
   if (isSet) {
     const tabDef  = tabs.find(t => t.key === key);
-    const headEl  = document.getElementById("gallery-set-label");
     const gset    = setForFilter(album, key);
     if (key === "postales" && gset && gset.owned !== undefined) {
       // Numbered sticker grid with a state filter (Todo / De camino / Tengo / Falta)
@@ -1046,7 +1030,6 @@ function showGalleryTab(key) {
     }
     currentSetAlbum   = album;
     currentSetSection = tabDef ? tabDef.section : null;
-    headEl.hidden = true; // the count sits under the tabs, as on a 1970-82 grid
     renderSetSection();
   }
   renderGalleryTabs(tabs);
@@ -1156,11 +1139,13 @@ function updateGalleryStats(year) {
 }
 
 function navigableAlbums() {
-  return ALBUMS.filter(a => {
-    if (currentFilter && !matchesFilter(a, currentFilter)) return false;
+  const all = ALBUMS.filter(a => {
     const c = imageCounts[a.year];
     return c && galleryTabsFor(a, c).length > 0;
   });
+  const mine = currentFilter ? all.filter(a => matchesFilter(a, currentFilter)) : all;
+  // A year opened from outside the tab (search) pages through every year
+  return mine.some(a => a.year === currentGalleryYear) ? mine : all;
 }
 
 // Paging from a Sets section lands on the next year's same section or its first with photos
@@ -1222,9 +1207,9 @@ function showGallery(year, initialTab) {
   const albumsSection = document.getElementById("gallery-albums-section");
   if (counts.albumPaths.length) {
     const an = counts.albumPaths.length;
-    // One image: the tab already says Álbumes — skip the redundant heading
+    // The count line, with the section's name for screen readers
     const albumsLabelEl = albumsSection.querySelector(".gallery-section-label");
-    showCountLine(albumsLabelEl, an);
+    showCountLine(albumsLabelEl, an, "Álbumes");
     const el = document.getElementById("gallery-albums");
     el.className = "gallery-images item-rows";
     el.innerHTML = itemRows(counts.albumPaths, `Álbum ${year}`);
@@ -1237,7 +1222,7 @@ function showGallery(year, initialTab) {
   if (counts.sobrePaths.length) {
     const sn = counts.sobrePaths.length;
     const sobresLabelEl = sobresSection.querySelector(".gallery-section-label");
-    showCountLine(sobresLabelEl, sn);
+    showCountLine(sobresLabelEl, sn, "Sobres");
     const el = document.getElementById("gallery-sobres");
     // Rows that fill the width (see itemRows)
     el.className = "gallery-images item-rows";
@@ -1273,16 +1258,19 @@ function hideGallery() {
   document.getElementById("gallery-nav").hidden  = true;
   document.getElementById("view-tabs").hidden    = false;
   renderSubTabs();
-  renderTabCount(currentFilter, listState());
-  document.getElementById("albums-grid").hidden  = false;
+  renderGrid(currentFilter); // the list may never have been drawn (a year opened by its address)
   const titleEl2 = document.querySelector(".inv-title");
   titleEl2.classList.remove("is-gallery");
   setTitle("Colección Panini");
   document.querySelector(".inv-version").hidden = false;
   updateStats();
-  // Back to the year's card for keyboard users, else to the active tab
-  (document.querySelector(`.album-card[data-year="${CSS.escape(String(year))}"] .card-logo`) ||
-   document.querySelector("#view-tabs .is-active"))?.focus();
+  focusBack(year);
+}
+
+// Back to the year's card for keyboard users when it's shown, else to the active tab
+function focusBack(year) {
+  const card = document.querySelector(`.album-card[data-year="${CSS.escape(String(year))}"] .card-logo`);
+  (card?.offsetParent ? card : document.querySelector("#view-tabs .is-active"))?.focus({ preventScroll: true });
 }
 
 // ── Events ─────────────────────────────────────────────────────────────
@@ -1311,7 +1299,7 @@ function showPhotosYear(year) {
 }
 
 function openCard(card) {
-  if (!card || card.classList.contains("is-empty")) return;
+  if (!card) return;
   const raw  = card.dataset.year;
   const year = /^\d+$/.test(raw) ? Number(raw) : raw;
   if (photoLinked(year)) {
@@ -1397,7 +1385,7 @@ const setForFilter = (album, key) =>
 
 const matchesFilter = (album, key) => !!setForFilter(album, key);
 
-let currentFilter    = null; // null = Todo (source of truth)
+let currentFilter    = null; // null = Galería (source of truth)
 let currentSubFilter = null; // coming | pending | complete | fotos | null
 
 // The state a Tracker or player list shows: its subtab's, or only what is in hand while the rest is hidden
@@ -1663,7 +1651,7 @@ function openLightboxFromImg(img) {
   openLightbox(images, all.indexOf(img));
 }
 
-// The year page and the Fotos wall both open their photos in the lightbox
+// The year page and the photo walls open their photos in the lightbox
 ["gallery-view", "photo-wall"].forEach(id => {
   const el = document.getElementById(id);
   el.addEventListener("click", e => {
@@ -1719,7 +1707,6 @@ document.addEventListener("click", e => {
   const row = e.target.closest(".exp > .card-count-row");
   if (!row) return;
   e.preventDefault();
-  e.stopPropagation();
   const exp = row.parentElement;
   const open = exp.classList.toggle("open");
   const btn = row.querySelector(".exp-toggle");
@@ -1756,7 +1743,7 @@ new IntersectionObserver(([e]) => titleBar.classList.toggle("is-stuck", e.inters
 let swipeTouchStartX = 0, swipeTouchStartY = 0, swipeMulti = false;
 document.addEventListener("touchstart", e => {
   // Two fingers (a pinch) or a zoomed-in page is not a swipe
-  swipeMulti = e.touches.length > 1 || (swipeMulti && e.touches.length > 0);
+  swipeMulti = e.touches.length > 1;
   swipeTouchStartX = e.changedTouches[0].clientX;
   swipeTouchStartY = e.changedTouches[0].clientY;
 }, { passive: true });
@@ -1782,10 +1769,6 @@ function applyCount(album, albumPaths, sobrePaths) {
   if (pEl) pEl.textContent = sobrePaths.length;
   if (aLabel) aLabel.textContent = albumPaths.length === 1 ? "Álbum" : "Álbumes";
   if (pLabel) pLabel.textContent = sobrePaths.length === 1 ? "Sobre" : "Sobres";
-  if (card && !galleryTabsFor(album, imageCounts[album.year]).length) {
-    card.classList.add("is-empty");
-    card.setAttribute("tabindex", "-1"); // not interactive with nothing to show
-  }
 }
 
 // Draws everything in one pass on load
@@ -1836,12 +1819,17 @@ function viewRoute() {
     .filter(Boolean).join("/");
 }
 
-const addressRoute = () =>
-  decodeURIComponent(MARK === "?" ? location.search : location.hash).replace(/^[?#]\/*|\/+$/g, "");
+const rawAddress = () => MARK === "?" ? location.search : location.hash;
+// Lowercase, with a stray % kept and tracking tags (&fbclid=...) dropped
+const addressRoute = () => {
+  let s = rawAddress();
+  try { s = decodeURIComponent(s); } catch {}
+  return s.replace(/[&=].*$/, "").toLowerCase().replace(/^[?#]\/*|\/+$/g, "");
+};
 
 // Put a route in the address bar: "push" adds a step to Back, "replace" does not
 function setAddress(route, mode = "push") {
-  if (route === addressRoute()) return;
+  if ((route ? MARK + route : "") === rawAddress()) return;
   const url = route ? MARK + route : location.pathname;
   // Marks views opened in the page, so Atrás knows it can go back
   if (mode === "replace") history.replaceState(history.state, "", url);
@@ -1892,8 +1880,15 @@ function applyRoute(route) {
 
 // Back and Forward walk the views
 const followAddress = () => {
+  if (lightbox.classList.contains("is-open")) { lbReturnFocus = null; closeLightbox(); } // Back leaves the viewer too
+  const from = currentGalleryYear, hadFocus = document.activeElement !== document.body;
   const route = addressRoute();
   if (route !== viewRoute() && !applyRoute(route)) applyRoute("");
+  // An address that names no view as written gets its tidy form (a player's photos keep their year)
+  const shown = viewRoute(), year = route.split("/")[2];
+  setAddress(currentSubFilter === PHOTOS && year && route === `${shown}/${year}` ? route : shown, "replace");
+  // Keyboard focus that the redraw dropped goes back to the year's card or the active tab
+  if (hadFocus && document.activeElement === document.body) focusBack(from);
 };
 window.addEventListener("popstate", followAddress);
 window.addEventListener("hashchange", followAddress);
