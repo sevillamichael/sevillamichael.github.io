@@ -198,6 +198,8 @@ function shortenPart(part) {
   const m = part.match(/^(.*?)(\s*\([^)]*\))?$/);
   const words = m[1].trim().split(/\s+/), tail = m[2] || "";
   let i = 0;
+  // A leading word before a number belongs to it ("Extra 19", "No. 1")
+  if (words.length > 2 && !isCode(words[0]) && isCode(words[1])) i = 2;
   while (i < words.length && isCode(words[i])) i++;
   const name = words.slice(i);
   if (name.length < 2 || name.some(w => NOT_A_NAME.test(w))) return part;
