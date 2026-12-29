@@ -6,6 +6,12 @@ It's also where I train myself to work with AI: I'm a QA Engineer, and I use wha
 
 **→ [sevillamichael.github.io](https://sevillamichael.github.io)** (in Spanish)
 
+## Since April 2026
+
+It started in April 2026 as one page listing my albums and packets, and I've kept working on it ever since. Today it also tracks stickers, sets and sheets, with its own scanning process and search. It has been heavily optimized along the way: light previews, no framework, and 100 in Lighthouse on desktop and mobile when I last ran it (November 2026).
+
+It's still growing, and so is what I'm learning with it. The [commit history](https://github.com/sevillamichael/sevillamichael.github.io/commits/main) tells the whole story.
+
 ## My QA background, applied to AI
 
 I decide what to build and how it should work. Claude writes the code. I test it, send it back when it isn't right, and approve what goes live.
