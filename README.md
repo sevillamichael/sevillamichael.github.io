@@ -22,7 +22,7 @@ I decide what to build and how it should work. Claude writes the code. I test it
 | Test on what people really use | Desktop and mobile, on my own computer and iPhone |
 | Accessibility | Keyboard, screen readers, contrast and reduced motion, with WCAG as the guide |
 | UI/UX | Apple's design guidelines; if they conflict with accessibility, accessibility wins |
-| Regression testing | An automatic check of the code, every photo and 160+ page views before each release |
+| Regression testing | [An automatic check](scripts/revisar/revisar.sh) of the code, every photo and 160+ page views before each release |
 | A second pair of eyes | Agents that check the work and report, but never edit it |
 | Release sign-off | Only I can start a deploy |
 
@@ -31,9 +31,11 @@ I decide what to build and how it should work. Claude writes the code. I test it
 | Tool | When I use it | Here |
 |---|---|---|
 | **Rule** | Something that's always true | The project's rules file |
-| **Script** | Exact work, no judgment | Cropping photos, checking the site |
-| **Skill** | A job with the same steps every time | `/scan` for new photos, `/deploy` to publish |
-| **Agent** | A separate job that needs judgment | `sticker-checker` compares lists with the real stickers, `scan-inspector` looks for bad scans, `seller-matcher` finds what I'm missing in a seller's list |
+| **Script** | Exact work, no judgment | Cropping photos, [checking the site](scripts/revisar/revisar.sh) |
+| **Skill** | A job with the same steps every time | [`/scan`](.claude/skills/scan/SKILL.md) for new photos, [`/deploy`](.claude/skills/deploy/SKILL.md) to publish |
+| **Agent** | A separate job that needs judgment | [`sticker-checker`](.claude/agents/sticker-checker.md) compares lists with the real stickers, [`scan-inspector`](.claude/agents/scan-inspector.md) looks for bad scans, [`seller-matcher`](.claude/agents/seller-matcher.md) finds what I'm missing in a seller's list |
+
+Each one links to its real file. The scanning tools and the full-quality photos they use stay on my computer.
 
 The biggest lesson so far: an AI saying "done" isn't the same as someone checking it. Claude once told me some wrong sticker numbers were gone when two lists still had them. That's why `sticker-checker` exists.
 
