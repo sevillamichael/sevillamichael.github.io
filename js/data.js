@@ -293,7 +293,7 @@ const ALBUMS = [
             "Humberto Suazo",
             "Jean Beausejour",
           ] },
-          { label: "México", dot: "negra", total: 17, coming: true, sub: [
+          { label: "México", dot: "negra", total: 17, complete: true, sub: [
             "Claudio Bravo",
             "Gonzalo Jara",
             "Gary Medel",
@@ -644,7 +644,7 @@ const ALBUMS = [
           { label: "Made in Brazil",      dot: "azul",   complete: true, photo: "Ronaldo_2010_559_MadeInBrazil.jpg" },
           { label: "Made in Italy",       dot: "azul",   complete: true, photo: "Ronaldo_2010_559_MadeInItaly_Azul.jpg" },
           { label: "Made in Italy",       dot: "negra",  complete: true, photo: "Ronaldo_2010_559_MadeInItaly_Negra.jpg" },
-          { label: "Ind. Argentina",      dot: "negra",  coming: true },
+          { label: "Ind. Argentina",      dot: "negra",  complete: true },
           { label: "Swiss",               dot: "amarilla", complete: true, photo: "Ronaldo_2010_559_Swiss.jpg" },
         ] },
       ] },
@@ -857,7 +857,7 @@ const ALBUMS = [
         { label: "523", items: [
           { label: "Made in Brazil", complete: true, photo: "Ronaldo_2014_523_MadeInBrazil.jpg" },
           { label: "Made in Italy",  complete: true, photo: "Ronaldo_2014_523_MadeInItaly.jpg" },
-          { label: "Ind. Argentina", coming: true },
+          { label: "Ind. Argentina", complete: true },
           { label: "Platinum",       complete: true, photo: "Ronaldo_2014_523_Platinum.jpg" },
         ] },
       ] },
@@ -873,18 +873,18 @@ const ALBUMS = [
       { id: "variantes",     label: "Variantes", items: [
         { label: "CC Botella", countNested: true, items: [
           { label: "Suiza", total: 12, complete: true, photo: "CocaCola_2018_Suiza_Botella.jpg", sub: [
-            "C1 Pelé",
-            "C2 Franz Beckenbauer",
-            "C3 Mario Kempes",
-            "C4 Karl-Heinz Rummenigge",
-            "C5 Diego Armando Maradona",
-            "C6 Paolo Maldini",
-            "C7 Carlos Valderrama",
-            "C8 Michael Owen",
-            "C9 Rivaldo",
-            "C10 Fabio Cannavaro",
-            "C11 Carles Puyol",
-            "C12 Miroslav Klose",
+            "Pelé",
+            "Franz Beckenbauer",
+            "Mario Kempes",
+            "Karl-Heinz Rummenigge",
+            "Diego Armando Maradona",
+            "Paolo Maldini",
+            "Carlos Valderrama",
+            "Michael Owen",
+            "Rivaldo",
+            "Fabio Cannavaro",
+            "Carles Puyol",
+            "Miroslav Klose",
           ] },
           { label: "México", total: 9, complete: true, photo: "CocaCola_2018_Mexico_Botella.jpg", sub: [
             "Jesús Corona",
@@ -1168,7 +1168,7 @@ const ALBUMS = [
         { label: "118", items: [
           { label: "Made in Brazil", dot: "rosada", complete: true, photo: "Ronaldo_2018_118_MadeInBrazil.jpg" },
           { label: "Made in Italy",  dot: "rosada", complete: true, photo: "Ronaldo_2018_118_MadeInItaly.jpg" },
-          { label: "Ind. Argentina", dot: "rosada", coming: true },
+          { label: "Ind. Argentina", dot: "rosada", complete: true },
         ] },
         { label: "130", items: [
           { label: "Made in Brazil", dot: "negra", complete: true, photo: "Ronaldo_2018_130_MadeInBrazil.jpg" },
@@ -1186,7 +1186,7 @@ const ALBUMS = [
         { label: "209", items: [
           { label: "Made in Brazil", dot: "negra", complete: true, photo: "Mbappe_2018_209_MadeInBrazil.jpg" },
           { label: "Made in Italy",  dot: "negra", complete: true, photo: "Mbappe_2018_209_MadeInItaly.jpg" },
-          { label: "Gold",                         dot: "dorada", coming: true },
+          { label: "Gold",                         dot: "dorada", complete: true },
         ] },
       ] },
     ] },
@@ -1203,30 +1203,30 @@ const ALBUMS = [
       { id: "variantes",     label: "Variantes", items: [
         { label: "CC Botella", countNested: true, items: [
           { label: "Europa", total: 14, complete: true, photo: "CocaCola_2022_Europa_Botella.jpg", sub: [
-            "C1 Eden Hazard",
-            "C2 Serge Gnabry",
-            "C3 Ángel Di María",
-            "C4 Kevin De Bruyne",
-            "C5 Adrien Rabiot",
-            "C6 Emiliano Martínez",
-            "C7 Steven Bergwijn",
-            "C8 Gavi",
-            "C9 Declan Rice",
-            "C10 Raúl Jiménez",
-            "C11 Luka Modrić",
-            "C12 Heung-min Son",
-            "C13 Sergej Milinković-Savić",
-            "C14 Hirving Lozano",
+            "Eden Hazard",
+            "Serge Gnabry",
+            "Ángel Di María",
+            "Kevin De Bruyne",
+            "Adrien Rabiot",
+            "Emiliano Martínez",
+            "Steven Bergwijn",
+            "Gavi",
+            "Declan Rice",
+            "Raúl Jiménez",
+            "Luka Modrić",
+            "Heung-min Son",
+            "Sergej Milinković-Savić",
+            "Hirving Lozano",
           ] },
-          { label: "América", total: 8, coming: true, sub: [
-            "C1 Serge Gnabry",
-            "C2 Emiliano Martínez",
-            "C3 Kevin De Bruyne",
-            "C4 Luka Modrić",
-            "C5 Declan Rice",
-            "C6 Gavi",
-            "C7 Hirving Lozano",
-            "C8 Heung-min Son",
+          { label: "América", total: 8, complete: true, sub: [
+            "Serge Gnabry",
+            "Emiliano Martínez",
+            "Kevin De Bruyne",
+            "Luka Modrić",
+            "Declan Rice",
+            "Gavi",
+            "Hirving Lozano",
+            "Heung-min Son",
           ] },
         ] },
         { label: "CC Numerada", countNested: true, items: [
@@ -1257,7 +1257,7 @@ const ALBUMS = [
             "C8 Heung-min Son",
           ] },
         ] },
-        { label: "CC Corea", total: 14, coming: true, sub: [
+        { label: "CC Corea", total: 14, complete: false, sub: [
           "C1 Eden Hazard",
           "C2 Serge Gnabry",
           "C3 Ángel Di María",
@@ -1437,7 +1437,7 @@ const ALBUMS = [
         { label: "ARG 19", items: [
           { label: "Made in Brazil", dot: "naranja", complete: true, photo: "Messi_2022_ARG19_MadeInBrazil.jpg" },
           { label: "Made in Italy", dot: "naranja", complete: true, photo: "Messi_2022_ARG19_MadeInItaly.jpg" },
-          { label: "Ind. Argentina", dot: "naranja", coming: true },
+          { label: "Ind. Argentina", dot: "naranja", complete: true },
         ] },
         { label: "ARG 20", items: [
           { label: "Made in Brazil", dot: "violeta", complete: true, photo: "Messi_2022_ARG20_MadeInBrazil.jpg" },
@@ -1466,7 +1466,7 @@ const ALBUMS = [
         { label: "POR 17", items: [
           { label: "Made in Brazil", dot: "naranja", complete: true, photo: "Ronaldo_2022_POR17_MadeInBrazil.jpg" },
           { label: "Made in Italy", dot: "naranja", complete: true, photo: "Ronaldo_2022_POR17_MadeInItaly.jpg" },
-          { label: "Ind. Argentina", dot: "naranja", coming: true },
+          { label: "Ind. Argentina", dot: "naranja", complete: true },
         ] },
         { label: "POR 18", items: [
           { label: "Made in Brazil", dot: "violeta", complete: true, photo: "Ronaldo_2022_POR18_MadeInBrazil.jpg" },
@@ -1495,7 +1495,7 @@ const ALBUMS = [
         { label: "FRA 18", items: [
           { label: "Made in Brazil", dot: "naranja", complete: true, photo: "Mbappe_2022_FRA18_MadeInBrazil.jpg" },
           { label: "Made in Italy", dot: "naranja", complete: true, photo: "Mbappe_2022_FRA18_MadeInItaly.jpg" },
-          { label: "Ind. Argentina", dot: "naranja", coming: true },
+          { label: "Ind. Argentina", dot: "naranja", complete: true },
         ] },
         { label: "FRA 19", items: [
           { label: "Made in Brazil", dot: "violeta", complete: true, photo: "Mbappe_2022_FRA19_MadeInBrazil.jpg" },
@@ -2220,7 +2220,7 @@ const ALBUMS = [
         { label: "ARG 17", items: [
           { label: "Made in Brazil",     complete: true, photo: "Messi_2026_ARG17_MadeInBrazil.jpg" },
           { label: "Made in Italy",      complete: true, photo: "Messi_2026_ARG17_MadeInItaly.jpg" },
-          { label: "Ind. Argentina",     coming: true },
+          { label: "Ind. Argentina",     complete: true },
           { label: "United", dot: "lima",   complete: true, photo: "Messi_2026_ARG17_United.jpg" },
           { label: "USA", dot: "blanca", complete: true, photo: "Messi_2026_ARG17_USA_Blanca.jpg" },
           { label: "USA", dot: "azulrey", complete: true, photo: "Messi_2026_ARG17_USA_Azul.jpg" },
@@ -2246,7 +2246,7 @@ const ALBUMS = [
         { label: "POR 15", items: [
           { label: "Made in Brazil",     complete: true, photo: "Ronaldo_2026_POR15_MadeInBrazil.jpg" },
           { label: "Made in Italy",      complete: true, photo: "Ronaldo_2026_POR15_MadeInItaly.jpg" },
-          { label: "Ind. Argentina",     coming: true },
+          { label: "Ind. Argentina",     complete: true },
           { label: "United", dot: "lima",   complete: true, photo: "Ronaldo_2026_POR15_United.jpg" },
           { label: "USA", dot: "blanca", complete: true, photo: "Ronaldo_2026_POR15_USA_Blanca.jpg" },
           { label: "USA", dot: "azulrey", complete: true, photo: "Ronaldo_2026_POR15_USA_Azul.jpg" },
@@ -2272,7 +2272,7 @@ const ALBUMS = [
         { label: "FRA 20", items: [
           { label: "Made in Brazil",     complete: true, photo: "Mbappe_2026_FRA20_MadeInBrazil.jpg" },
           { label: "Made in Italy",      complete: true, photo: "Mbappe_2026_FRA20_MadeInItaly.jpg" },
-          { label: "Ind. Argentina",     coming: true },
+          { label: "Ind. Argentina",     complete: true },
           { label: "Plata", dot: "plateada", complete: false },
           { label: "United", dot: "lima",   complete: true, photo: "Mbappe_2026_FRA20_United.jpg" },
           { label: "USA", dot: "blanca", complete: true, photo: "Mbappe_2026_FRA20_USA_Blanca.jpg" },
